@@ -1,0 +1,44 @@
+# Порядок источников задаёт порядок фрагментов инструкций и приоритет при отчётах.
+# Здесь перечислено только то, что даёт сам этот репозиторий. Оверлеи (рабочий, личный)
+# объявляются в agent-toolkit.local.yaml и дописываются в конец этого порядка.
+order: [core, vendor, lab]
+
+skillTargets:
+  claude-armenian-locale: [claude]
+
+mounts:
+  - path: "~/.agents/skills"
+    agents: [opencode, codex]
+  - path: "~/.claude/skills"
+    agents: [claude]
+
+sources:
+  core:
+    path: "."
+    skills: skills
+    agents: agents
+    instructions: instructions
+    mcp: mcp/servers
+  vendor:
+    path: "vendor"
+    required: false
+  lab:
+    path: "lab"
+    required: false
+    skills: skills
+    agents: agents
+    instructions: instructions
+
+targets:
+  opencode:
+    agents: "~/.config/opencode/agents"
+    instructions: "~/.config/opencode/AGENTS.md"
+    config: "~/.config/opencode/opencode.json"
+  claude:
+    agents: "~/.claude/agents"
+    instructions: "~/.claude/CLAUDE.md"
+    config: "~/.claude.json"
+  codex:
+    agents: "~/.codex/agents"
+    instructions: "~/.codex/AGENTS.md"
+    config: "~/.codex/config.toml"

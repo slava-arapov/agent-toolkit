@@ -1,0 +1,3 @@
+#!/bin/sh
+# Установка: node bin/agent-toolkit.mjs install-hooks
+exec node "$(git rev-parse --show-toplevel)/bin/agent-toolkit.mjs" leak

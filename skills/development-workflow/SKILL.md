@@ -1,0 +1,96 @@
+---
+name: development-workflow
+description: Apply the development workflow when implementing changes to software code, software configuration, or technical software project documentation. Do not use for discussion alone or non-development artifacts such as personal spreadsheets and presentations.
+---
+
+# Development workflow
+ 
+## Stage 1 — Brainstorming
+Before editing implementation files, decide whether this stage applies.
+Use `brainstorming` for a new feature or a change to architecture, observable
+behavior, or an API contract the code implements or consumes. These criteria
+apply even when only one or two files need editing.
+
+Skip for fixes that restore existing behavior without changing the contract,
+local edits in 1–2 files that preserve behavior and contracts, or refactoring
+without behavior or contract changes.
+
+When this stage applies, inspect the relevant code and contracts, write the
+design doc in `docs/designs/`, and ask me to confirm that specific design.
+End the turn there. Resume with Stage 1.5 after I confirm the design.
+ 
+## Stage 1.5 — Specification review (conditional)
+Run the `reviewer` subagent in `spec` mode on the confirmed design doc if
+the change touches any of: public contract (API, props/events of shared
+components, URLs, stored data format), security or permissions, data
+lifecycle, backward compatibility, several connected scenarios, important
+non-functional requirements. Skip for small local changes.
+ 
+## Stage 2 — Implementation
+- If Stage 1 applies, start implementation only after I confirm the design doc
+  and any required Stage 1.5 review is complete.
+- Follow the confirmed design. Do not improvise beyond it; flag deviations explicitly.
+- No auto-commits.
+### Code comments
+- Default: no comment. Add one only when the code cannot show the reason:
+  non-obvious "why", workaround for a bug/limitation, hidden constraint.
+- One line where possible.
+- Never: restating what the code does, section banners, comments that
+  reference the task, design doc, or "changed/added for X".
+- Docblocks only for exported/public API, and only when types and names
+  don't already explain it.
+Examples:
+```ts
+// Bad: restates code
+// Filter active users
+const active = users.filter(u => u.isActive)
+ 
+// Good: reason not visible in code
+// Backend returns 0 for "not graded yet", not null
+const isGraded = score !== 0
+```
+ 
+## Stage 2.5 — Implementation review
+If a design doc exists for this task, run the `reviewer` subagent in
+`implementation` mode before handing the task to me for manual check.
+Fix accepted findings before handing it over.
+ 
+## Stage 2.6 — Comment audit
+After implementation (and review, if any), capture the task diff against
+its base, including staged and unstaged changes and new untracked source
+files that belong to the task. Represent those new files as additions
+without staging them. Exclude unrelated changes.
+
+If the diff adds or changes code comments, save the diff and copies of the
+affected source files at their post-change versions in a fresh scratch
+directory readable by the `comment-auditor`. Preserve repository-relative
+paths in the source copies and keep the snapshot fixed during the audit.
+Pass only the snapshot location and identify its diff and source copies.
+Start the auditor without parent conversation history where supported.
+
+Apply verdicts only after a complete audit and after verifying that the
+current task diff still matches the snapshot. If it changed, discard the
+stale verdicts and audit a fresh snapshot. Apply all "Delete" and "Shorten"
+verdicts without asking me, except where you disagree — list those with a
+one-line reason in the handover message.
+ 
+## Working with reviewer
+- Pass only artifacts: mode, design doc path, diff base — never your own
+  reasoning, summaries or expectations.
+- Triage every finding: accept (fix) or reject (one-line reason). Small,
+  clearly correct fixes you apply yourself.
+- Show me all blockers, all rejected findings with reasons, and anything
+  uncertain, explained in enough detail for me to decide.
+- Spec findings change the design doc first, code second.
+
+## Handing over for manual check
+When implementation (and review, if any) is done, end the message with one
+line saying the work is ready for manual check and that the finish stage
+starts after my confirmation. One line, no extra commentary.
+ 
+## Stage 3 — Finish
+Invoke `finish-task` only when I explicitly or unambiguously confirm manual
+verification of the specific development task that was handed over and is
+still awaiting verification. Once its finish stage is complete, that handover
+is consumed. An unrelated confirmation does not trigger it. I can explicitly
+invoke `finish-task` at any time.

@@ -1,0 +1,71 @@
+# Сторонние скиллы. `vendor/` не коммитится: в публичном репо нет чужого кода.
+# ref — полный commit SHA (тег допустим, но в манифест попадёт разрешённый SHA).
+# paths — точечно: подкаталог источника, кладётся в vendor/<source>/<basename>.
+# Содержимое берётся из апстрима как есть: локальные правки вендорных скиллов не сохраняются.
+# Плагинный путь ${CLAUDE_PLUGIN_ROOT}/.claude/skills/<id>/ в markdown заменяется на каталог
+# скилла — вне плагина он не работает.
+sources:
+  superpowers:
+    repo: https://github.com/obra/superpowers
+    ref: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+    paths:
+      - skills/verification-before-completion
+      - skills/systematic-debugging
+  vue-skills:
+    repo: https://github.com/vuejs-ai/skills
+    ref: 198f0cd8f7f9c0a3d9b566ccc16de6677519ee78
+    paths:
+      - skills/create-adaptable-composable
+      - skills/vue-best-practices
+      - skills/vue-debug-guides
+      - skills/vue-pinia-best-practices
+      - skills/vue-router-best-practices
+      - skills/vue-testing-best-practices
+  awesome:
+    repo: https://github.com/sickn33/agentic-awesome-skills
+    ref: b4bd5a153dd1e0a66789b6c971f731cdcf492a46
+    paths:
+      - skills/typescript-expert
+      - skills/multi-agent-brainstorming
+      - skills/brainstorming
+      - skills/concise-planning
+      - skills/git-pushing
+      - skills/lint-and-validate
+      - skills/senior-architect
+      - skills/senior-fullstack
+      - skills/test-driven-development
+      - skills/skill-creator
+      - skills/review-multi-agent-orchestration
+      - skills/agent-evaluation-reporting
+  antigravity:
+    repo: https://github.com/rmyndharis/antigravity-skills
+    ref: 364ea63c190fcf7cac035f7fa91f0406fa392584
+    paths:
+      - skills/architect-review
+      - skills/architecture-decision-records
+  vercel:
+    repo: https://github.com/vercel-labs/skills
+    ref: 7a5e920bead4b1039a6d6df5d7e1163b7b09423a
+    paths:
+      - skills/find-skills
+  anthropics:
+    repo: https://github.com/anthropics/skills
+    ref: ca45fc496a3436251f191354091d557da31c15b5
+    paths:
+      - skills/frontend-design
+  night-market:
+    repo: https://github.com/athola/claude-night-market
+    ref: 5847f5386397c1db7dbc2dd29899832f7ee430b6
+    paths:
+      - plugins/imbue/skills/catchup
+  uiux:
+    repo: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+    ref: b7d5353e0130feb8c5574ef1251f8a1db1873ccb
+    paths:
+      - cli/assets/skills/banner-design
+      - cli/assets/skills/brand
+      - cli/assets/skills/design
+      - cli/assets/skills/design-system
+      - cli/assets/skills/slides
+      - cli/assets/skills/ui-styling
+      - .claude/skills/ui-ux-pro-max

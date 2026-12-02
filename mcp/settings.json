@@ -1,0 +1,6 @@
+{
+  "timeout": {
+    "startup": 60000,
+    "catalog": 60000
+  }
+}
