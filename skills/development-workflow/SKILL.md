@@ -29,7 +29,12 @@ non-functional requirements. Skip for small local changes.
 ## Stage 2 — Implementation
 - If Stage 1 applies, start implementation only after I confirm the design doc
   and any required Stage 1.5 review is complete.
-- Follow the confirmed design. Do not improvise beyond it; flag deviations explicitly.
+- Follow the confirmed design. When extending it to a related case would
+  introduce a new URL, API contract, or user-visible behavior beyond the
+  agreed scope, name that change and confirm the scope before implementing it.
+- When moving an internal module, update its imports and documentation links
+  in the same change. Keep a re-export only when a caller must retain the old
+  import path for compatibility.
 - No auto-commits.
 ### Code comments
 - Default: no comment. Add one only when the code cannot show the reason:

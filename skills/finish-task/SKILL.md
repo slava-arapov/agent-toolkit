@@ -79,9 +79,10 @@ it, what to check, adjacent areas with regression risk.
 
 ## 3.4 Branch and commit suggestions
 At the end, suggest a Git branch name and a short commit title that describe
-the completed task, even if all optional steps were skipped.
+the completed task, even if all optional steps were skipped. Write the commit
+title in English and follow the project's commit format.
 
 ## Checklist before ending the turn
 - [ ] 3.0 asked once, each item with a verdict and a one-line reason
 - [ ] every checked item done, unchecked skipped
-- [ ] branch name and short commit title suggested
+- [ ] branch name and short English commit title suggested
