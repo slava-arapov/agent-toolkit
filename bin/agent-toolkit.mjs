@@ -502,7 +502,7 @@ function cmdPromote() {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.renameSync(from, to);
   ui.plain(`перенесено: lab/${sub}/${name} -> ${path.relative(repoDir, to)}`);
-  ui.plain(`дальше: node bin/agent-toolkit.mjs apply, затем commit "feat(skills): add ${targetName}"`);
+  ui.plain(`дальше: npm run apply, затем commit "feat(skills): add ${targetName}"`);
 }
 
 function cmdInstallHooks() {

@@ -23,9 +23,9 @@ git clone <repo> ~/repos/agent-toolkit
 cd ~/repos/agent-toolkit
 npm ci
 cp agent-toolkit.local.yaml.example agent-toolkit.local.yaml   # если нужны отличия: оверлеи, набор MCP
-node bin/agent-toolkit.mjs vendor
-node bin/agent-toolkit.mjs apply
-node bin/agent-toolkit.mjs doctor
+npm run vendor
+npm run apply
+npm run doctor
 ```
 
 Ожидаемый результат: `doctor` печатает `ok`. Если нет — раздел «Если что-то не так».
@@ -36,10 +36,10 @@ node bin/agent-toolkit.mjs doctor
 перезаписать — `apply` откажется и покажет конфликты:
 
 ```bash
-node bin/agent-toolkit.mjs plan       # строки "conflict ... нужен migrate"
-node bin/agent-toolkit.mjs migrate    # старые каталоги -> корзина, вместо них ссылки
-node bin/agent-toolkit.mjs apply
-node bin/agent-toolkit.mjs doctor
+npm run plan       # строки "conflict ... нужен migrate"
+npm run migrate    # старые каталоги -> корзина, вместо них ссылки
+npm run apply
+npm run doctor
 ```
 
 `migrate` ничего не удаляет: каталоги уезжают в `~/.agent-toolkit-trash/<время>/`.
@@ -61,10 +61,10 @@ description: Что делает и когда применять.
 ---
 Инструкции для агента.
 EOF
-node bin/agent-toolkit.mjs apply
+npm run apply
 ```
 
-Проверка: `node bin/agent-toolkit.mjs plan` — пусто, скилл виден в списке у агента.
+Проверка: `npm run plan` — пусто, скилл виден в списке у агента.
 
 Для скилла, рассчитанного на конкретного агента, укажи список в `skillTargets` в
 `sources.yaml`. Например, `claude-armenian-locale: [claude]` устанавливает скилл
@@ -76,7 +76,7 @@ node bin/agent-toolkit.mjs apply
 
 ```bash
 rm -r skills/my-skill        # или git rm -r skills/my-skill
-node bin/agent-toolkit.mjs apply
+npm run apply
 ```
 
 `apply` увидит битую ссылку и снимет её. Проверка: `plan` пуст, `doctor` — `ok`.
@@ -89,7 +89,7 @@ node bin/agent-toolkit.mjs apply
 
 ```bash
 $EDITOR instructions/10-workflow.md
-node bin/agent-toolkit.mjs apply
+npm run apply
 ```
 
 Порядок фрагментов задаёт `order` в `sources.yaml`, внутри источника — имя файла
@@ -121,7 +121,7 @@ agents:
 cat > mcp/servers/example.json <<'EOF'
 { "type": "local", "command": ["npx", "-y", "example-mcp@latest"] }
 EOF
-node bin/agent-toolkit.mjs apply
+npm run apply
 ```
 
 Если в `agent-toolkit.local.yaml` задан явный список `mcp: [...]`, добавь туда имя сервера —
@@ -145,8 +145,8 @@ sources:
 ```
 
 ```bash
-node bin/agent-toolkit.mjs vendor
-node bin/agent-toolkit.mjs apply
+npm run vendor
+npm run apply
 ```
 
 Обновление — осознанное: `vendor --check` покажет, что новее в апстриме, `vendor --update <name>`
@@ -159,9 +159,9 @@ node bin/agent-toolkit.mjs apply
 
 ```bash
 mkdir -p lab/skills/draft-skill && $EDITOR lab/skills/draft-skill/SKILL.md
-node bin/agent-toolkit.mjs apply          # скилл уже виден агенту
-node bin/agent-toolkit.mjs promote skills/draft-skill   # lab -> основной каталог
-node bin/agent-toolkit.mjs apply
+npm run apply          # скилл уже виден агенту
+npm run promote -- skills/draft-skill   # lab -> основной каталог
+npm run apply
 ```
 
 ## Оверлеи
@@ -187,9 +187,9 @@ sources:
 **Проверить**:
 
 ```bash
-node bin/agent-toolkit.mjs plan     # новые скиллы как link
-node bin/agent-toolkit.mjs apply
-node bin/agent-toolkit.mjs doctor   # в строке sources появится work
+npm run plan     # новые скиллы как link
+npm run apply
+npm run doctor   # в строке sources появится work
 ```
 
 Коллизия имён между ядром и оверлеем — ошибка: одно имя скилла живёт в одном месте.
@@ -198,9 +198,9 @@ node bin/agent-toolkit.mjs doctor   # в строке sources появится w
 
 ```bash
 git pull
-node bin/agent-toolkit.mjs plan      # что изменилось в новой версии
-node bin/agent-toolkit.mjs apply
-node bin/agent-toolkit.mjs doctor
+npm run plan      # что изменилось в новой версии
+npm run apply
+npm run doctor
 ```
 
 Версия — git-тег. Откат симметричен: переключиться на предыдущий тег, выполнить `apply`.
@@ -213,25 +213,25 @@ node bin/agent-toolkit.mjs doctor
 | `untracked: .../skills/foo` | ссылка или каталог не из объявленных источников | подключить оверлей либо `apply --prune-untracked` (уйдёт в корзину) |
 | `битая ссылка` | цель исчезла: не загружен `vendor` или скилл удалён из источника | `vendor`, затем `apply` |
 | `сгенерированный файл правили руками` | правка в `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` и подобных | перенести правку в `instructions/`, затем `apply` |
-| `vendor "x" не получен` | не выполнялся `vendor` | `node bin/agent-toolkit.mjs vendor` |
+| `vendor "x" не получен` | не выполнялся `vendor` | `npm run vendor` |
 | `источник "work" включён, но path не задан` | в локальном файле объявлен источник без пути | добавить `path` |
 | `name во фронтматтере = "..."` | имя каталога и `name` в `SKILL.md` расходятся | переименовать каталог или поправить `name` |
 | агент не видит новый скилл | кеш агента | OpenCode и Claude подхватывают на лету, Codex — после перезапуска |
 
-Не помогло: `node bin/agent-toolkit.mjs doctor --json` даёт машинный отчёт, корзина
+Не помогло: `npm run doctor -- --json` даёт машинный отчёт, корзина
 `~/.agent-toolkit-trash/` хранит всё, что было убрано.
 
 ## Команды
 
 ```bash
-node bin/agent-toolkit.mjs plan       # что изменится, без изменений
-node bin/agent-toolkit.mjs apply      # привести каталоги агентов к репозиторию
-node bin/agent-toolkit.mjs doctor     # проверки: 0 — ок, 1 — есть ошибки
-node bin/agent-toolkit.mjs migrate    # первый запуск: реальные каталоги -> корзина
-node bin/agent-toolkit.mjs vendor     # получить/обновить сторонние скиллы
-node bin/agent-toolkit.mjs leak       # проверка публичности содержимого
-node bin/agent-toolkit.mjs promote <skills|agents|instructions>/<name>   # lab -> основной каталог
-node bin/agent-toolkit.mjs install-hooks   # leak в pre-commit
+npm run plan       # что изменится, без изменений
+npm run apply      # привести каталоги агентов к репозиторию
+npm run doctor     # проверки: 0 — ок, 1 — есть ошибки
+npm run migrate    # первый запуск: реальные каталоги -> корзина
+npm run vendor     # получить/обновить сторонние скиллы
+npm run leak       # проверка публичности содержимого
+npm run promote -- <skills|agents|instructions>/<name>   # lab -> основной каталог
+npm run install-hooks   # leak в pre-commit
 ```
 
 Флаги: `--root <dir>` (подменить `~`, для тестов), `--repo <dir>`, `--json`, `--dry-run`,

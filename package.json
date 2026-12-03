@@ -9,6 +9,14 @@
     "agent-toolkit": "./bin/agent-toolkit.mjs"
   },
   "scripts": {
+    "plan": "node bin/agent-toolkit.mjs plan",
+    "apply": "node bin/agent-toolkit.mjs apply",
+    "doctor": "node bin/agent-toolkit.mjs doctor",
+    "migrate": "node bin/agent-toolkit.mjs migrate",
+    "vendor": "node bin/agent-toolkit.mjs vendor",
+    "leak": "node bin/agent-toolkit.mjs leak",
+    "promote": "node bin/agent-toolkit.mjs promote",
+    "install-hooks": "node bin/agent-toolkit.mjs install-hooks",
     "test": "node --test"
   },
   "dependencies": {

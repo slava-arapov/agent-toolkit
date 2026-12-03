@@ -16,19 +16,19 @@
 ## Команды
 
 ```bash
-node bin/agent-toolkit.mjs plan      # что изменится, без изменений
-node bin/agent-toolkit.mjs apply     # привести каталоги агентов к репозиторию
-node bin/agent-toolkit.mjs doctor    # проверки; 0 — ок, 1 — есть ошибки
-node bin/agent-toolkit.mjs vendor    # получить/обновить сторонние скиллы
-node bin/agent-toolkit.mjs leak      # проверка публичности
+npm run plan      # что изменится, без изменений
+npm run apply     # привести каталоги агентов к репозиторию
+npm run doctor    # проверки; 0 — ок, 1 — есть ошибки
+npm run vendor    # получить/обновить сторонние скиллы
+npm run leak      # проверка публичности
 npm test                             # фикстуры через --root, реальный дом не трогается
 ```
 
 ## Перед коммитом
 
 1. `npm test` — зелёный.
-2. `node bin/agent-toolkit.mjs leak` — чисто.
-3. `node bin/agent-toolkit.mjs plan` — пусто (кроме намеренных локальных отличий).
+2. `npm run leak` — чисто.
+3. `npm run plan` — пусто (кроме намеренных локальных отличий).
 
 ## Правила
 

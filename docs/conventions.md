@@ -95,8 +95,8 @@ OpenCode получает литерал `{env:VAR}`. Toolkit управляет
 `vendor.yaml`: `repo`, `ref` (полный SHA), `paths`. `vendor/` не коммитится.
 
 ```bash
-node bin/agent-toolkit.mjs vendor --check        # что новее в апстриме
-node bin/agent-toolkit.mjs vendor --update name  # поднять пин, показать дифф манифеста
+npm run vendor -- --check        # что новее в апстриме
+npm run vendor -- --update name  # поднять пин, показать дифф манифеста
 ```
 
 Изменился `ref` — коммит `bump <name> to <sha>` и обычное `apply`. Локальные правки
@@ -113,7 +113,7 @@ node bin/agent-toolkit.mjs vendor --update name  # поднять пин, пок
 имена людей. Механизм — подстановки `{env:VAR}` и проверка перед коммитом:
 
 ```bash
-node bin/agent-toolkit.mjs leak
+npm run leak
 ```
 
 Проверяются файлы, которые попадут в git (`git ls-files -co --exclude-standard`). Паттерны:
