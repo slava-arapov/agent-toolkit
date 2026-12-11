@@ -15,8 +15,17 @@ Skip for fixes that restore existing behavior without changing the contract,
 local edits in 1–2 files that preserve behavior and contracts, or refactoring
 without behavior or contract changes.
 
-When this stage applies, inspect the relevant code and contracts, write the
-design doc in `docs/designs/`, and ask me to confirm that specific design.
+When this stage applies, inspect the relevant code and contracts and write the
+design doc in `docs/designs/`. Describe the current behavior, the proposed
+observable changes, and the affected entry points. For navigation, check
+ordinary clicks, keyboard activation, new tabs, direct links, and reloads
+where applicable.
+
+Present the simplest option that meets the agreed requirements. Check whether
+an existing entry point or flow can handle the change. If a more complex
+option is preferable, explain which requirement justifies any extra state,
+branches, or data passed between components or pages. Ask me to confirm that
+specific design.
 End the turn there. Resume with Stage 1.5 after I confirm the design.
  
 ## Stage 1.5 — Specification review (conditional)
@@ -29,9 +38,11 @@ non-functional requirements. Skip for small local changes.
 ## Stage 2 — Implementation
 - If Stage 1 applies, start implementation only after I confirm the design doc
   and any required Stage 1.5 review is complete.
-- Follow the confirmed design. When extending it to a related case would
-  introduce a new URL, API contract, or user-visible behavior beyond the
-  agreed scope, name that change and confirm the scope before implementing it.
+- Follow the confirmed design. If implementation reveals a change to an
+  existing observable behavior or contract outside the agreed scope, pause
+  that part, describe the impact, and get my confirmation before editing it.
+- When adding frontend components or styles, check the project's conventions
+  for styles and selector scoping.
 - When moving an internal module, update its imports and documentation links
   in the same change. Keep a re-export only when a caller must retain the old
   import path for compatibility.
@@ -56,6 +67,12 @@ const isGraded = score !== 0
 ```
  
 ## Stage 2.5 — Implementation review
+If the approach changed during the task, review the final task diff against
+the latest agreed design before handover. Search affected files for names and
+entry points from the superseded approach. Check handlers, state, routes,
+styles, tests, and docs touched by that approach. If changes are staged,
+compare the staged and unstaged diffs for leftover changes.
+
 If a design doc exists for this task, run the `reviewer` subagent in
 `implementation` mode before handing the task to me for manual check.
 Fix accepted findings before handing it over.
