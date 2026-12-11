@@ -2,6 +2,7 @@ node_modules/
 vendor/
 lab/
 .state/
+.env
 *.local.yaml
 !*.local.yaml.example
 leak-patterns.local.txt

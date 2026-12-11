@@ -6,6 +6,7 @@ import path from "node:path";
 import { loadConfig, normalizeVendoredSkillPaths, findPluginRootPaths } from "../lib/core.mjs";
 import { buildPlan, applyPlan, readManifest, writeManifest, manifestPath } from "../lib/plan.mjs";
 import { exists, isLink } from "../lib/core.mjs";
+import { readCodexToml } from "../lib/mcp-toml.mjs";
 
 const SKILL = (name, extra = "") => `---\nname: ${name}\ndescription: test skill ${name}\n---\n\nBody of ${name}.\n${extra}`;
 
@@ -575,8 +576,8 @@ void writeManifest;
 import { spawnSync } from "node:child_process";
 const BIN = path.resolve("bin/agent-toolkit.mjs");
 
-function run(args) {
-  const r = spawnSync(process.execPath, [BIN, ...args], { encoding: "utf8" });
+function run(args, env = process.env) {
+  const r = spawnSync(process.execPath, [BIN, ...args], { encoding: "utf8", env });
   return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
@@ -709,6 +710,94 @@ test("Codex: исключённый фрагмент не требует env", (
   delete process.env.TOOLKIT_TEST_UNUSED_VAR;
   const plan = buildPlan(cfgOf(f));
   assert.equal(plan.desired.errors.length, 0);
+});
+
+test("MCP: CLI читает локальные переменные выбранного источника и окружение", () => {
+  const f = fixture();
+  fs.writeFileSync(path.join(f.repo, "agent-toolkit.local.yaml"), [
+    "sources:", "  first: { path: ../first }", "  second: { path: ../second }",
+    "  unused: { path: ../unused, enabled: false }",
+    "targets:", '  claude: { config: "~/.claude.json" }',
+  ].join("\n"));
+  const source = { type: "local", command: ["echo"], environment: {
+    SHARED: "{env:TOOLKIT_TEST_LOCAL_SHARED}",
+    FALLBACK: "{env:TOOLKIT_TEST_LOCAL_FALLBACK}",
+    OVERRIDE: "{env:TOOLKIT_TEST_LOCAL_OVERRIDE}",
+  } };
+  for (const name of ["first", "second", "unused"]) {
+    const dir = path.join(f.base, name, "mcp", "servers");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(source));
+    fs.writeFileSync(path.join(f.base, name, ".env"), name === "unused"
+      ? "invalid"
+      : `TOOLKIT_TEST_LOCAL_SHARED='${name}#fixture{env:LITERAL}' # comment\nTOOLKIT_TEST_LOCAL_OVERRIDE=file\n`);
+  }
+  fs.writeFileSync(path.join(f.repo, ".env"), "TOOLKIT_TEST_LOCAL_FALLBACK=root\n");
+  const shellKey = process.platform === "win32" ? "toolkit_test_local_override" : "TOOLKIT_TEST_LOCAL_OVERRIDE";
+  const env = { ...process.env, [shellKey]: "shell" };
+  const args = ["--root", f.home, "--repo", f.repo];
+  const applied = run(["apply", ...args], env);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.doesNotMatch(applied.stdout + applied.stderr, /#fixture/);
+  const claude = JSON.parse(fs.readFileSync(path.join(f.home, ".claude.json"), "utf8"));
+  const codex = readCodexToml(fs.readFileSync(path.join(f.home, ".codex", "config.toml"), "utf8"));
+  for (const name of ["first", "second"]) {
+    const expected = { SHARED: `${name}#fixture{env:LITERAL}`, FALLBACK: "root", OVERRIDE: "shell" };
+    assert.deepEqual(claude.mcpServers[name].env, expected);
+    assert.deepEqual({ ...codex.mcp_servers[name].env }, expected);
+  }
+  const plan = run(["plan", "--json", ...args], env);
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.deepEqual(JSON.parse(plan.stdout).mcpActions, []);
+  assert.equal(run(["doctor", ...args], env).status, 0);
+
+  const empty = run(["plan", "--json", ...args], { ...env, [shellKey]: "" });
+  assert.equal(empty.status, 1);
+  assert.match(empty.stdout, /TOOLKIT_TEST_LOCAL_OVERRIDE.*не задана или пуста/);
+  fs.writeFileSync(path.join(f.base, "first", ".env"), "TOOLKIT_TEST_LOCAL_SHARED='fixture-value\n");
+  const invalid = run(["plan", "--json", ...args], env);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stdout, /\.env:1/);
+  assert.doesNotMatch(invalid.stdout + invalid.stderr, /fixture-value/);
+});
+
+test("migrate переносит каталог даже при ошибках MCP", () => {
+  const f = fixture();
+  const skill = path.join(f.home, ".agents", "skills", "alpha");
+  fs.mkdirSync(skill, { recursive: true });
+  const differentCase = path.join(path.dirname(skill), "Beta");
+  fs.mkdirSync(differentCase);
+  fs.writeFileSync(path.join(skill, "SKILL.md"), SKILL("alpha"));
+  fs.writeFileSync(path.join(f.repo, "mcp", "servers", "bad.json"), "{");
+  fs.writeFileSync(path.join(f.repo, ".env"), "invalid");
+  const args = ["migrate", "--root", f.home, "--repo", f.repo];
+  const preview = run([...args, "--dry-run"]);
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /alpha/);
+  assert.equal(isLink(skill), false);
+  const migrated = run(args);
+  assert.equal(migrated.status, 0, migrated.stderr);
+  assert.equal(isLink(skill), true);
+  assert.equal(isLink(differentCase), false);
+});
+
+test("leak не выводит значения из .env с Git и без него", () => {
+  const f = fixture();
+  fs.writeFileSync(path.join(f.repo, "leak-patterns.txt"), "fixture-secret-value\n");
+  fs.writeFileSync(path.join(f.repo, ".env"), "TOKEN=fixture-secret-value\n");
+  const args = ["leak", "--repo", f.repo];
+  const withoutGit = run(args);
+  assert.equal(withoutGit.status, 0, withoutGit.stderr);
+  assert.doesNotMatch(withoutGit.stdout + withoutGit.stderr, /fixture-secret-value/);
+
+  const initialized = spawnSync("git", ["-C", f.repo, "init", "--quiet"], { encoding: "utf8" });
+  assert.equal(initialized.status, 0, initialized.stderr);
+  const staged = spawnSync("git", ["-C", f.repo, "add", "--force", "--", ".env"], { encoding: "utf8" });
+  assert.equal(staged.status, 0, staged.stderr);
+  const withGit = run(args);
+  assert.equal(withGit.status, 1);
+  assert.match(withGit.stderr, /\.env/);
+  assert.doesNotMatch(withGit.stdout + withGit.stderr, /fixture-secret-value/);
 });
 
 test("Codex: env внутри oauth не требуется", () => {

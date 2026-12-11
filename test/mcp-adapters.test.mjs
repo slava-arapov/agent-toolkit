@@ -5,9 +5,10 @@ import { transformMcp } from "../lib/mcp-adapters.mjs";
 test("адаптеры передают локальному серверу команду и раскрытые переменные", () => {
   const source = { type: "local", command: ["npx", "-y", "server"], environment: { TOKEN: "{env:TEST_TOKEN}" } };
   const env = { TEST_TOKEN: "secret" };
-  assert.deepEqual(transformMcp("codex", "demo", source, env), { command: "npx", args: ["-y", "server"], env: { TOKEN: "secret" } });
-  assert.deepEqual(transformMcp("claude", "demo", source, env), { type: "stdio", command: "npx", args: ["-y", "server"], env: { TOKEN: "secret" } });
-  assert.equal(transformMcp("opencode", "demo", source, env).environment.TOKEN, "{env:TEST_TOKEN}");
+  const lookup = (key) => env[key];
+  assert.deepEqual(transformMcp("codex", "demo", source, lookup), { command: "npx", args: ["-y", "server"], env: { TOKEN: "secret" } });
+  assert.deepEqual(transformMcp("claude", "demo", source, lookup), { type: "stdio", command: "npx", args: ["-y", "server"], env: { TOKEN: "secret" } });
+  assert.equal(transformMcp("opencode", "demo", source, lookup).environment.TOKEN, "{env:TEST_TOKEN}");
 });
 
 test("адаптеры не преобразуют SSE в другой транспорт", () => {
@@ -22,9 +23,9 @@ test("пустое окружение и отсутствие окружения
 
 test("Codex проверяет URL после раскрытия окружения", () => {
   const source = { type: "remote", url: "{env:TOOLKIT_TEST_MCP_URL}" };
-  assert.throws(() => transformMcp("codex", "remote", source, {}), /не задана или пуста/);
-  assert.throws(() => transformMcp("codex", "remote", source, { TOOLKIT_TEST_MCP_URL: "" }), /не задана или пуста/);
-  assert.throws(() => transformMcp("codex", "remote", source, { TOOLKIT_TEST_MCP_URL: "not a url" }), /не является валидным URL/);
+  assert.throws(() => transformMcp("codex", "remote", source, () => undefined), /не задана или пуста/);
+  assert.throws(() => transformMcp("codex", "remote", source, () => ""), /не задана или пуста/);
+  assert.throws(() => transformMcp("codex", "remote", source, () => "not a url"), /не является валидным URL/);
 });
 
 test("OpenCode сохраняет переменную в URL и рабочий каталог", () => {

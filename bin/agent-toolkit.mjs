@@ -144,13 +144,12 @@ function logLine(m) {
 
 function cmdMigrate() {
   const cfg = load();
-  const plan = buildPlan(cfg);
-  if (plan.desired.errors.length) {
-    for (const error of plan.desired.errors) ui.error(error);
+  const { moves, errors } = migratePlan(cfg);
+  if (errors.length) {
+    for (const error of errors) ui.error(error);
     process.exitCode = 1;
     return;
   }
-  const moves = migratePlan(cfg, plan);
   if (moves.length === 0) {
     ui.plain("нечего переносить: реальных каталогов на месте объявленных скиллов нет");
     return;
@@ -427,6 +426,10 @@ function cmdLeak() {
   for (const p of files) {
     if (skipFiles.has(p)) continue;
     const rel = path.relative(repoDir, p).split(path.sep).join("/");
+    if (path.basename(p).toLowerCase() === ".env") {
+      if (listed) hits.push({ file: rel, line: "локальный файл переменных попал в список Git" });
+      continue;
+    }
     if (ignore.some((i) => rel === i || rel.startsWith(i.replace(/\/$/, "") + "/"))) continue;
     let buf;
     try {
