@@ -58,6 +58,15 @@ sources:
     ref: 5847f5386397c1db7dbc2dd29899832f7ee430b6
     paths:
       - plugins/imbue/skills/catchup
+  mattpocock:
+    repo: https://github.com/mattpocock/skills
+    ref: 5bcbabacf49c8158152a05ce361e0b5b846dd888
+    paths:
+      - skills/engineering/improve-codebase-architecture
+      - skills/engineering/grill-with-docs
+      - skills/engineering/domain-modeling
+      - skills/productivity/grill-me
+      - skills/productivity/grilling
   uiux:
     repo: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
     ref: b7d5353e0130feb8c5574ef1251f8a1db1873ccb
