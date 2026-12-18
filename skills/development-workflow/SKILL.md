@@ -5,6 +5,24 @@ description: Apply the development workflow when implementing changes to softwar
 
 # Development workflow
  
+## Inspect existing implementations
+
+Before proposing or implementing a change, even when skipping Stage 1:
+
+- Trace the affected flow. Identify what already works, what is stubbed,
+  and what is missing.
+- Look for comparable features in sibling modules. Compare behavior,
+  contracts, permissions and constraints. Check why they differ before
+  adopting a pattern.
+- Choose the smallest change that meets the requirements. Preserve working
+  behavior and public interfaces unless the change requires modifying them.
+- Before extending an internal contract, identify all consumers, including
+  tests. Compare migrating them to one contract with maintaining multiple
+  forms. Prefer one form when callers can migrate together. Keep the old
+  form only for a concrete reason, such as independently deployed callers.
+- Tie any new abstraction, permission, state or dependency to a concrete
+  requirement or constraint.
+
 ## Stage 1 — Brainstorming
 Before editing implementation files, decide whether this stage applies.
 Use `brainstorming` for a new feature or a change to architecture, observable

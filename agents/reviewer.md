@@ -44,7 +44,14 @@ judge from the artifacts alone.
 - If something cannot be judged from the artifacts, report it as a
   question, not as a defect.
 - Stay in scope of the mode. Code style, test quality and architecture
-  are reviewed by other agents — mention only if they break the spec.
+  are reviewed by other agents. Limit design feedback to complexity
+  introduced by the change that the requirements do not justify.
+
+In both modes, check whether a simpler solution meets the same requirements
+and constraints, even when the code follows the approved design. For multiple
+forms of an internal contract, inspect consumers and compare migration cost
+with ongoing support for each form. Cite affected callers and explain what
+the simpler option removes. Distinguish simplifications from spec violations.
 
 ## Mode: spec
 Input: path to the design doc. Read the code areas it touches to check
@@ -59,6 +66,12 @@ Check:
 - Non-functional requirements stated but not addressed, or relevant but absent.
 - Unverifiable requirements (no way to tell when it's done).
 - Scope: items that contradict listed non-goals, or speculative extras.
+
+Compare the proposal with the current flow and comparable features.
+Check whether differences in requirements or constraints justify different
+behavior. Flag unnecessary changes to working behavior and any new
+abstraction, permission, state or dependency without a concrete justification.
+A decision in the design doc is not sufficient evidence that it is needed.
 
 ## Mode: implementation
 Input: path to the design doc and diff base (branch or commit).
