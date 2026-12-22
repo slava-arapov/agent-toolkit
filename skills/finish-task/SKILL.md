@@ -1,6 +1,6 @@
 ---
 name: finish-task
-description: Finish a development task after the user explicitly or unambiguously confirms manual verification of its specific pending handover, or when the user explicitly invokes /finish-task. Includes optional ADR, plan cleanup, and handoff.
+description: Finish a development task after the user explicitly or unambiguously confirms manual verification of its specific pending handover, or when the user explicitly invokes /finish-task. Includes optional ADR, plan cleanup, and handoff, followed by a local refactoring review.
 ---
 
 # Finish task
@@ -11,7 +11,7 @@ verification. Once its finish stage is complete, that handover is consumed.
 Unrelated confirmations do not trigger it. An explicit invocation always works.
 
 Run all steps in order. Step 3.0 collects confirmations for the optional
-steps; finish by suggesting a branch name and commit title.
+steps. Suggest a branch name and commit title before the final Boy Scout review.
 
 ## 3.0 Ask once, with recommendations
 Decide first, then ask. For each applicable item form a verdict — do it
@@ -78,11 +78,25 @@ If nothing beyond the prompt was defined, write one line saying so.
 it, what to check, adjacent areas with regression risk.
 
 ## 3.4 Branch and commit suggestions
-At the end, suggest a Git branch name and a short commit title that describe
+Suggest a Git branch name and a short commit title that describe
 the completed task, even if all optional steps were skipped. Write the commit
 title in English and follow the project's commit format.
+
+## 3.5 Boy Scout review
+Once the task and all selected finish steps are complete, use the completed
+task's diff to identify changed code. Review those modules and their immediate
+neighbors, such as direct callers or adjacent tests. The main agent or a
+read-only subagent can do the review. Skip it when the task changed no code.
+
+Close the report with up to three concrete, behavior-preserving refactoring
+ideas. For each, name the file or symbol, the proposed change, and the specific
+maintenance benefit. Favor small improvements that fit the code you just
+worked in, such as removing duplication or simplifying a tangled branch. If the
+review finds no worthwhile ideas, say so briefly. Keep the review advisory and
+leave implementation for a separate task.
 
 ## Checklist before ending the turn
 - [ ] 3.0 asked once, each item with a verdict and a one-line reason
 - [ ] every checked item done, unchecked skipped
 - [ ] branch name and short English commit title suggested
+- [ ] Boy Scout review reported if the task changed code
