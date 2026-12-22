@@ -23,9 +23,9 @@ Before proposing or implementing a change, even when skipping Stage 1:
 - Tie any new abstraction, permission, state or dependency to a concrete
   requirement or constraint.
 
-## Stage 1 — Brainstorming
+## Stage 1 — Design
 Before editing implementation files, decide whether this stage applies.
-Use `brainstorming` for a new feature or a change to architecture, observable
+Use `grill-with-docs` for a new feature or a change to architecture, observable
 behavior, or an API contract the code implements or consumes. These criteria
 apply even when only one or two files need editing.
 
@@ -33,11 +33,12 @@ Skip for fixes that restore existing behavior without changing the contract,
 local edits in 1–2 files that preserve behavior and contracts, or refactoring
 without behavior or contract changes.
 
-When this stage applies, inspect the relevant code and contracts and write the
-design doc in `docs/designs/`. Describe the current behavior, the proposed
-observable changes, and the affected entry points. For navigation, check
-ordinary clicks, keyboard activation, new tabs, direct links, and reloads
-where applicable.
+When this stage applies, inspect the relevant code and contracts, then use
+`grill-with-docs` to work through open design decisions with me. Once we agree
+on the requirements and approach, write the design doc in `docs/designs/`.
+Describe the current behavior, the proposed observable changes, and the
+affected entry points. For navigation, check ordinary clicks, keyboard
+activation, new tabs, direct links, and reloads where applicable.
 
 Present the simplest option that meets the agreed requirements. Check whether
 an existing entry point or flow can handle the change. If a more complex
@@ -65,6 +66,18 @@ non-functional requirements. Skip for small local changes.
   in the same change. Keep a re-export only when a caller must retain the old
   import path for compatibility.
 - No auto-commits.
+
+### Line breaks and spacing
+
+- Separate logical steps with a blank line, especially between validation,
+  data preparation, and side effects. Keep closely related lines together.
+- Put each statement on its own line. Give conditional and loop bodies
+  their own lines, even for a single early return.
+- Break up complex conditions, chained calls, and nested expressions at
+  logical boundaries, even when they fit within the line length limit.
+- Respect the project's formatter and lint rules. Limit formatting changes
+  to the code you touch.
+
 ### Code comments
 - Default: no comment. Add one only when the code cannot show the reason:
   non-obvious "why", workaround for a bug/limitation, hidden constraint.
