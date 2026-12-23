@@ -108,7 +108,24 @@ If a design doc exists for this task, run the `reviewer` subagent in
 `implementation` mode before handing the task to me for manual check.
 Fix accepted findings before handing it over.
  
-## Stage 2.6 — Comment audit
+## Stage 2.6 — Test review
+In the main thread, after resolving implementation findings, review tests
+added or changed during the task against the final behavior. Include new
+untracked tests and compare with nearby existing coverage. Skip if no tests
+changed. Repeat for affected cases after any follow-up edits to behavior
+or tests, including feedback from manual checks.
+
+- For each case, name a plausible regression that would make it fail.
+  Check that the test exercises the real behavior and its assertions would
+  catch that regression. Replace checks that only confirm mock setup or
+  incidental implementation details.
+- Remove obsolete cases and merge duplicates when they catch the same
+  failures. Preserve distinct boundaries, failure paths and regression
+  scenarios even when they produce the same result.
+- Run the affected tests after cleanup. Report any gaps or checks you
+  could not run at handover.
+
+## Stage 2.7 — Comment audit
 After implementation (and review, if any), capture the task diff against
 its base, including staged and unstaged changes and new untracked source
 files that belong to the task. Represent those new files as additions
