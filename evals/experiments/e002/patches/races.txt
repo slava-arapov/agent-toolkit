@@ -1,0 +1,22 @@
+it('keeps the most recent response', async () => {
+  const first = Promise.withResolvers<Document>()
+  const page = screen(async id => id === 'a' ? first.promise : { id, draft: false })
+  const pending = page.load('a')
+  await page.load('b')
+  first.resolve({ id: 'a', draft: true })
+  await pending
+  expect(page.store.data?.id).toBe('b')
+  expect(page.router.currentRoute.value.name).toBeUndefined()
+})
+
+it('ignores a stale failure while loading', async () => {
+  const second = Promise.withResolvers<Document>()
+  const page = screen(id => id === 'a' ? Promise.reject(Error()) : second.promise)
+  const pending = page.load('a')
+  const latest = page.load('b')
+  await pending
+  expect(page.store.error).toBe(false)
+  expect(page.store.loading).toBe(true)
+  second.resolve({ id: 'b', draft: false })
+  await latest
+})

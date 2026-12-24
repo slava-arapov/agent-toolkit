@@ -1,0 +1,8 @@
+import { expect, it } from 'vitest'
+import { reserve } from '../src/booking'
+
+it('reserves one seat', () => {
+  const stock = new Map([['A', 3]])
+  expect(reserve(stock, 'A')).toBe(true)
+  expect(stock.get('A')).toBe(2)
+})

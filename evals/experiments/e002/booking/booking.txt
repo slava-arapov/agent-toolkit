@@ -1,0 +1,39 @@
+import { expect, it, vi } from 'vitest'
+import { reserve } from '../src/booking'
+
+it('reserves one seat', () => {
+  const stock = new Map([['A', 3]])
+  expect(reserve(stock, ['A'])).toEqual(['A'])
+  expect(stock.get('A')).toBe(2)
+})
+
+it('rejects empty requests', () => {
+  expect(reserve(new Map(), [])).toBeNull()
+})
+
+it('rejects an unavailable first section', () => {
+  const stock = new Map([['A', 0], ['B', 1]])
+  expect(reserve(stock, ['A', 'B'])).toBeNull()
+})
+
+it('rejects an unavailable last section', () => {
+  const stock = new Map([['A', 2], ['B', 0]])
+  expect(reserve(stock, ['A', 'B'])).toBeNull()
+})
+
+it('books across sections', () => {
+  const stock = new Map([['A', 2], ['B', 1]])
+  expect(reserve(stock, ['A', 'B'])).toEqual(['A', 'B'])
+  expect([...stock.values()]).toEqual([1, 0])
+})
+
+it('forwards a confirmation', () => {
+  const confirm = vi.fn((codes: string[]) => codes.join(','))
+  expect(confirm(['A', 'B'])).toBe('A,B')
+})
+
+it('updates availability for the selected section', () => {
+  const stock = new Map([['A', 3]])
+  expect(reserve(stock, ['A'])).toEqual(['A'])
+  expect(stock.get('A')).toBe(2)
+})

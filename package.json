@@ -17,7 +17,8 @@
     "leak": "node bin/agent-toolkit.mjs leak",
     "promote": "node bin/agent-toolkit.mjs promote",
     "install-hooks": "node bin/agent-toolkit.mjs install-hooks",
-    "test": "node --test"
+    "test": "node --test",
+    "eval:test-review": "node evals/experiments/e002/review-cli.mjs"
   },
   "dependencies": {
     "smol-toml": "^1.9.1",

@@ -65,6 +65,9 @@ non-functional requirements. Skip for small local changes.
 - When moving an internal module, update its imports and documentation links
   in the same change. Keep a re-export only when a caller must retain the old
   import path for compatibility.
+- Before adding a test, identify a plausible regression in the agreed
+  behavior and check whether existing tests already catch it. Extend a
+  nearby case when it can clearly protect the same scenario.
 - No auto-commits.
 
 ### Line breaks and spacing
@@ -109,21 +112,23 @@ If a design doc exists for this task, run the `reviewer` subagent in
 Fix accepted findings before handing it over.
  
 ## Stage 2.6 — Test review
-In the main thread, after resolving implementation findings, review tests
-added or changed during the task against the final behavior. Include new
-untracked tests and compare with nearby existing coverage. Skip if no tests
-changed. Repeat for affected cases after any follow-up edits to behavior
-or tests, including feedback from manual checks.
+After resolving implementation findings, make a separate pass in the main
+thread. Review all tests added or changed across the whole task, including
+earlier iterations and untracked files. Include unchanged tests of behavior
+that changed or disappeared. Leave unrelated tests alone. Repeat this pass
+after feedback or follow-up edits affecting behavior or tests.
 
-- For each case, name a plausible regression that would make it fail.
-  Check that the test exercises the real behavior and its assertions would
-  catch that regression. Replace checks that only confirm mock setup or
-  incidental implementation details.
-- Remove obsolete cases and merge duplicates when they catch the same
-  failures. Preserve distinct boundaries, failure paths and regression
-  scenarios even when they produce the same result.
-- Run the affected tests after cleanup. Report any gaps or checks you
-  could not run at handover.
+- Check each case against the final contract. Trace the action through
+  production code to an assertion that would catch a plausible failure.
+  Drop obsolete checks and tests that only confirm their own setup.
+  Replace incidental implementation checks with behavior checks where needed.
+- Before removing, merging or rewriting a case, identify which remaining
+  assertion would catch each regression it still protects against. Keep
+  any unique guarantee. Equal outputs or a shared code path do not establish
+  duplication. Preserve independent boundaries and failure paths.
+- Check for important gaps separately. Cover them with the smallest clear
+  set of examples. Run affected tests after cleanup and report any gaps
+  or checks you could not run at handover.
 
 ## Stage 2.7 — Comment audit
 After implementation (and review, if any), capture the task diff against

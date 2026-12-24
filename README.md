@@ -251,6 +251,9 @@ npm run install-hooks   # leak в pre-commit
 npm test   # node --test; фикстуры во временных каталогах через --root, реальный дом не трогается
 ```
 
+[Оценка поведения агентов](docs/evals.md) запускается отдельно от обычных тестов.
+Для [калибровки Test Review](evals/README.md) нужны Node.js 24 и Docker.
+
 Правила и внутренние соглашения — [docs/conventions.md](docs/conventions.md).
 Решения и причины — [docs/adr/](docs/adr/README.md).
 Конфигурация агентов, которой репозиторий не управляет (например, переменные

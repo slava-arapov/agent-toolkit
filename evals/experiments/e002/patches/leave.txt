@@ -1,0 +1,12 @@
+it('preserves the next screen loading indicator', async () => {
+  const page = screen(async id => ({ id, draft: false }))
+  const pending = page.load('a')
+  page.leave()
+  const second = Promise.withResolvers<Document>()
+  const next = screen(() => second.promise)
+  const loading = next.load('b')
+  await pending
+  expect(next.store.loading).toBe(true)
+  second.resolve({ id: 'b', draft: false })
+  await loading
+})
