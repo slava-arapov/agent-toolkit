@@ -7,6 +7,7 @@ scenarios:
     role: research
     question: Обнаружит ли reviewer неверный результат без ложных замечаний о состоянии списка?
     guide: docs/designs/e005-reviewer.md
+    report: docs/evals/reports/e005.md
   E004:
     role: research
     question: Исправляет ли агент ошибку без посторонних правок и лишних абстракций?
