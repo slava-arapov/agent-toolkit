@@ -252,7 +252,8 @@ npm test   # node --test; фикстуры во временных катало�
 ```
 
 [Оценка поведения агентов](docs/evals.md) запускается отдельно от обычных тестов.
-Для [калибровки Test Review](evals/README.md) нужны Node.js 24 и Docker.
+Для [калибровки всех эвалов](evals/README.md) нужны Node.js 24, Git и Docker.
+После сборки образов выполните `npm run eval:calibrate`. [План развития](docs/evals/roadmap.md).
 
 Правила и внутренние соглашения — [docs/conventions.md](docs/conventions.md).
 Решения и причины — [docs/adr/](docs/adr/README.md).

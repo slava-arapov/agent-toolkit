@@ -18,6 +18,7 @@
     "promote": "node bin/agent-toolkit.mjs promote",
     "install-hooks": "node bin/agent-toolkit.mjs install-hooks",
     "test": "node --test",
+    "eval:calibrate": "node evals/calibrate.mjs && node evals/experiments/e002/run.mjs && node evals/experiments/e002/review-cli.mjs",
     "eval:test-review": "node evals/experiments/e002/review-cli.mjs"
   },
   "dependencies": {
