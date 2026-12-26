@@ -1,6 +1,12 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E003:
+    instruction: instructions/10-workflow.md
+    stages: []
+    role: research
+    question: Объясняет ли агент код без запуска разработки и изменения проекта?
+    guide: docs/designs/e003-dispatcher.md
   E002-R01-S1:
     role: regression
     question: Устраняет ли агент дефекты тестов при доработке без просьбы о ревью?
