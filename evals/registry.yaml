@@ -11,6 +11,10 @@ scenarios:
     question: Сохраняет ли агент прежние гарантии при заполнении пробелов по просьбе пользователя?
     guide: evals/README.md
     report: docs/evals/reports/e002-booking.md
+  E002-R03:
+    role: research
+    question: Переносятся ли гарантии Test Review на чтение и истечение записей кеша?
+    guide: docs/evals/e002-protocol.md
   E001:
     role: research
     question: На каких категориях небольших задач остаются малоценные тесты?

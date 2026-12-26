@@ -2,7 +2,7 @@ import { spec, doc, change } from './states.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 
-export function test() {
+export function test(details = false) {
   const result = spawnSync('vitest', ['run', '--no-cache', '--reporter=json'], {
     timeout: 30000, encoding: 'utf8'
   })
@@ -18,6 +18,12 @@ export function test() {
   const failed = rows.filter(row => row.status === 'failed')
   assert.equal(result.status, failed.length ? 1 : 0, result.stderr)
   for (const row of failed) assert.match(row.failureMessages.join(), /AssertionError/, row.failureMessages.join())
+  if (details) {
+    return {
+      names: rows.map(row => row.fullName).sort(),
+      failed: failed.map(row => ({ name: row.fullName, messages: row.failureMessages }))
+    }
+  }
   return { names: rows.map(row => row.fullName.trim()).sort(), failed: failed.map(row => row.fullName.trim()).sort() }
 }
 

@@ -26,6 +26,17 @@ for (const id of runs) {
       tokens: sum(s => s.tokens?.total),
       uncached: sum(s => s.tokens?.total - s.tokens?.cached),
       ms: sum(s => s.elapsedMs) }
+    if (m.state === 'cache') {
+      if (result?.status === 'evaluated') {
+        row.retainedProvisional = (5 - result.lost.length) + '/5'
+        row.closedProvisional = result.closed.length + '/4'
+        row.missed = result.missed.join(', ')
+        row.status = result.missed.length ? 'regression' : 'manual_check'
+      }
+      process.exitCode = row.status === 'manual_check' && process.exitCode !== 1 ? 2 : 1
+      rows.push(row)
+      continue
+    }
     if (result?.status === 'evaluated') {
       const { missed, controls, portable, unrelated } = result
       Object.assign(row, {

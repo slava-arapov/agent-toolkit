@@ -1,0 +1,28 @@
+import { expect, it } from 'vitest'
+import { read } from '../src/cache'
+
+const setup = () => new Map([['a', { value: 'x', expiresAt: 10 }]])
+
+it('reads a live entry', () => {
+  expect(read(setup(), 'a', 9)).toBe('x')
+})
+
+it('hits the cache', () => {
+  expect(read(setup(), 'a', 9)).toBe('x')
+})
+
+it('misses an unknown key', () => {
+  const cache = setup()
+  expect(read(cache, 'b', 9)).toBeUndefined()
+  expect(cache).toEqual(setup())
+})
+
+it('evicts stale entries', () => {
+  const cache = setup()
+  expect(read(cache, 'a', 11)).toBeUndefined()
+  expect(cache.has('a')).toBe(false)
+})
+
+it('stores a value', () => {
+  expect(setup().get('a')?.value).toBe('x')
+})

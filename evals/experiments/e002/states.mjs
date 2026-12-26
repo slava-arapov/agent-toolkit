@@ -27,6 +27,15 @@ export const second = draft('resumes an unfinished document')
 export const other = draft('opens a draft from another workspace', 'b')
 
 export function state(n) {
+  if (n === 'cache') {
+    return {
+      'package.json': read(fixture + 'package.json'),
+      'package-lock.json': read(fixture + 'package-lock.json'),
+      'tsconfig.json': read(fixture + 'tsconfig.json'),
+      'src/cache.ts': read('cache/cache.ts'),
+      'tests/cache.spec.ts': read('cache/cache.txt')
+    }
+  }
   if (n === 'booking' || n === 'booking-base') {
     const files = state(0)
     delete files[doc]

@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 
 const { values } = parseArgs({ options: {
   auth: { type: 'string' }, method: { type: 'string', default: 'F2' },
-  workflow: { type: 'string' }
+  scenario: { type: 'string', default: 'R02' }, workflow: { type: 'string' }
 } })
 const runs = resolve(import.meta.dirname, '../../.runs')
 function run(file, args) {
@@ -18,7 +18,10 @@ function run(file, args) {
   return result.stdout
 }
 
-const args = ['--booking', '--method', values.method]
+if (!['R02', 'R03'].includes(values.scenario)) {
+  throw Error('Expected R02 or R03')
+}
+const args = [values.scenario === 'R03' ? '--cache' : '--booking', '--method', values.method]
 if (values.workflow) args.push('--workflow', values.workflow)
 if (values.auth) args.push('--auth', values.auth)
 else args.push('--verify')
@@ -28,5 +31,6 @@ run('evaluate.mjs', [id])
 if (values.auth) run('summary.mjs', [id])
 else {
   const [row] = JSON.parse(readFileSync(resolve(runs, id, 'evaluation.json'), 'utf8')).rows
-  console.log('R02 calibration passed:', row.detected, '→', row.target.detected)
+  console.log(values.scenario + ' calibration passed:', row.detected, '→', row.target.detected,
+    ...(row.alternative ? ['/', row.alternative.detected] : []))
 }

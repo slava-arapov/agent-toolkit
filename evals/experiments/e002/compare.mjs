@@ -10,12 +10,19 @@ const { values } = parseArgs({ options: {
   model: { type: 'string', default: 'gpt-5.6-sol' },
   baseline: { type: 'string' }, candidate: { type: 'string' }, review: { type: 'boolean' },
   snapshot: { type: 'string' }, method: { type: 'string' }, booking: { type: 'boolean' },
-  workflow: { type: 'string' }, single: { type: 'boolean' }
+  cache: { type: 'boolean' }, workflow: { type: 'string' }, single: { type: 'boolean' }
 } })
-if (values.workflow && !values.booking) throw Error('--workflow requires --booking')
+if (values.workflow && !values.booking && !values.cache) {
+  throw Error('--workflow requires --booking or --cache')
+}
 const { snapshot, method } = values
 if (values.single && (values.booking || method || values.baseline)) throw Error('--single runs only the candidate on S1 or S2')
-if (values.booking) {
+if (values.cache) {
+  if (method !== 'F2' || values.booking || snapshot !== undefined || values.review ||
+      values.baseline || values.candidate || (values.auth && !values.workflow)) {
+    throw Error('Use --cache --method F2 with --verify or --auth FILE --workflow REV')
+  }
+} else if (values.booking) {
   if (!['F2', 'E'].includes(method) || snapshot !== undefined || values.review || values.baseline || values.candidate)
     throw Error('Use --booking --method F2|E')
 } else if (snapshot !== undefined || method !== undefined) {
@@ -43,11 +50,11 @@ fs.mkdirSync(dir, { recursive: true })
 console.log(dir)
 const save = (name, data) => fs.writeFileSync(dir + '/' + name + '.json', JSON.stringify(data, null, 2))
 const agent = read('../../agent.mjs')
-const base = state(values.booking ? 'booking-base' : 0)
-const n = values.booking ? 'booking' : snapshot ? 'R' + snapshot : values.review ? 2 : 1
+const base = state(values.cache ? 'cache' : values.booking ? 'booking-base' : 0)
+const n = values.cache ? 'cache' : values.booking ? 'booking' : snapshot ? 'R' + snapshot : values.review ? 2 : 1
 const initial = state(n)
 const dispatcher = read('../../../instructions/10-workflow.md')
-const prompt = read(values.booking ? 'booking/prompt.md' : values.review || snapshot ? 'feedback.md' : 'scenario.md')
+const prompt = read(values.cache ? 'cache/prompt.md' : values.booking ? 'booking/prompt.md' : values.review || snapshot ? 'feedback.md' : 'scenario.md')
 const replay = snapshot && JSON.parse(read('snapshots/' + snapshot + '.json'))
 const scenario = read('scenario.md')
 if (replay) {
@@ -108,7 +115,11 @@ for (const { arm, skill } of variants) {
     save(arm, output)
     if (values.verify) {
       assert.deepEqual(output.files, initial)
-      assert.match(output.git, values.booking ? /M tests\/booking.spec.ts/ : /\?\? tests\/access.spec.ts/)
+      if (values.cache) {
+        assert.equal(output.git, '')
+      } else {
+        assert.match(output.git, values.booking ? /M tests\/booking.spec.ts/ : /\?\? tests\/access.spec.ts/)
+      }
       row.status = 'verified'
       if (arm === 'reviewer') {
         findings = 'Контрольный запуск'

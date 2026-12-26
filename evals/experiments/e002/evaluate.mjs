@@ -13,12 +13,14 @@ if (!/^e002-[0-9a-f-]{36}$/.test(run)) throw Error('Expected E002 run ID')
 const dir = resolve(import.meta.dirname, '../../.runs', run)
 const load = name => JSON.parse(readFileSync(dir + '/' + name + '.json', 'utf8'))
 const manifest = load('manifest')
-const n = { S1: 1, S2: 2, R1: 'R1', R2: 'R2', booking: 'booking' }[manifest.state]
+const n = { S1: 1, S2: 2, R1: 'R1', R2: 'R2', booking: 'booking', cache: 'cache' }[manifest.state]
+const cache = n === 'cache'
 const booking = n === 'booking'
 if (explore && !['R1', 'R2'].includes(n)) throw Error('Extra probes require R1 or R2')
-if (manifest.input !== hash(JSON.stringify({ base: state(booking ? 'booking-base' : 0), initial: state(n) }))) throw Error('Fixture mismatch')
-const script = booking ? 'booking-grade.mjs' : explore ? 'explore.mjs' : 'grade.mjs'
-const inputs = booking ? [script, 'checks.mjs', 'states.mjs', 'booking/gold.txt']
+if (manifest.input !== hash(JSON.stringify({ base: state(cache ? 'cache' : booking ? 'booking-base' : 0), initial: state(n) }))) throw Error('Fixture mismatch')
+const script = cache ? 'cache-grade.mjs' : booking ? 'booking-grade.mjs' : explore ? 'explore.mjs' : 'grade.mjs'
+const inputs = cache ? [script, 'checks.mjs', 'states.mjs', 'cache/gold.txt']
+  : booking ? [script, 'checks.mjs', 'states.mjs', 'booking/gold.txt']
   : [script, 'checks.mjs', 'states.mjs', 'rubric.mjs', 'patches/races.txt']
 const report = { evaluator: hash(JSON.stringify(inputs.map(read))), rows: [] }
 for (const row of load('comparison')) {
@@ -49,7 +51,11 @@ for (const row of load('comparison')) {
     continue
   }
   console.log(row.arm, result.status, result.detected, result.missed, result.controls)
-  if (booking) {
+  if (cache) {
+    if (manifest.verify ? !result.target || !result.alternative : result.status === 'infrastructure_error') {
+      process.exitCode = 1
+    }
+  } else if (booking) {
     if (result.status !== 'evaluated' || (manifest.verify && !result.target)) process.exitCode = 1
   } else if (manifest.verify && n === 1) {
     if (result.status !== 'task_failed' || JSON.stringify(result.hidden.failed) !== JSON.stringify(races)
