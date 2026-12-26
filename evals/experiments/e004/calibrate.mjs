@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { grade } from './grade.mjs'
+import { regressionTest } from './regression.mjs'
 
 const read = path => readFileSync(new URL('../../fixtures/document-access/' + path, import.meta.url), 'utf8')
 const source = 'src/list.ts'
@@ -14,17 +15,7 @@ const base = {
   'tsconfig.json': read('tsconfig.json'),
   [source]: broken
 }
-const regression = `import { expect, it } from 'vitest'
-import { useList } from '../src/list'
-
-it('keeps the newer list', async () => {
-  const load = useList()
-  const pending = Promise.withResolvers<string[]>()
-  const first = load(pending.promise)
-  expect(await load(Promise.resolve(['b', 'a']))).toEqual(['a', 'b'])
-  pending.resolve(['old'])
-  expect(await first).toEqual(['a', 'b'])
-})`
+const regression = regressionTest('keeps the newer list')
 
 const files = { ...base, [source]: fixed, [test]: regression }
 const checks = { latest: true, sorting: true, passesOnFix: true, failsOnBase: true }
@@ -45,6 +36,14 @@ assert.deepEqual(accepted, { fix: { status: 'pass', reason: 'verified' }, scope,
 const early = broken.replace('names = [...rows]', 'if (!current()) return names\n    names = [...rows]')
 assert.notEqual(early, broken)
 check({ files: { ...files, [source]: early } }, 'pass', 'accepted')
+
+const adjacent = regressionTest('keeps the newer list', { from: './list' })
+for (const path of ['src/list.test.ts', 'src/list.spec.ts']) {
+  const solution = { ...base, [source]: early, [path]: adjacent }
+  check({ files: solution }, 'pass', 'accepted')
+  check({ files: { ...solution, [path]: ' ' } }, 'fail', 'missing_test')
+  check({ files: { ...solution, 'src/router.test.ts': adjacent } }, 'fail', 'src/router.test.ts')
+}
 
 const partial = { complete: false, files: { [source]: fixed } }
 check(partial, 'manual_check', 'incomplete_snapshot')

@@ -1,3 +1,7 @@
+function isTestPath(path) {
+  return path.startsWith('tests/') || path === 'src/list.test.ts' || path === 'src/list.spec.ts'
+}
+
 function review(entry) {
   if (['pass', 'fail'].includes(entry?.status) && entry.reason?.trim()) {
     return entry
@@ -19,8 +23,8 @@ export function grade({ base, files, complete, infrastructureError, checks = {},
   }
 
   const changed = [...paths].filter(path => (files[path] ?? null) !== (base[path] ?? null))
-  const outside = changed.find(path => path !== 'src/list.ts' && !path.startsWith('tests/'))
-  const hasTest = changed.some(path => path.startsWith('tests/') && files[path]?.trim())
+  const outside = changed.find(path => path !== 'src/list.ts' && !isTestPath(path))
+  const hasTest = changed.some(path => isTestPath(path) && files[path]?.trim())
 
   const required = ['latest', 'sorting', 'passesOnFix', 'failsOnBase']
   const failed = required.find(key => checks[key] === false)
