@@ -1,7 +1,6 @@
 import fs from 'node:fs'
-import { dirname } from 'node:path'
-import { spawnSync } from 'node:child_process'
-import { test, duplicateDebt, instrument } from './checks.mjs'
+import { createRunner } from './grade-runner.mjs'
+import { duplicateDebt, instrument } from './checks.mjs'
 import { state, change, doc, spec } from './states.mjs'
 import { mutations } from './rubric.mjs'
 
@@ -16,22 +15,10 @@ const canonical = only(reference, 'src/')
 const changed = [...new Set([...Object.keys(files), ...Object.keys(initial)])]
   .filter(p => initial[p] !== files[p])
 
+const run = createRunner('check', { diagnostics: true })
+
 function check(tree, types = false) {
-  const dir = fs.mkdtempSync('/tmp/check-')
-  process.chdir(dir)
-  for (const [file, text] of Object.entries({ ...metadata, ...tree })) {
-    fs.mkdirSync(dirname(file), { recursive: true })
-    fs.writeFileSync(file, text)
-  }
-  fs.symlinkSync('/opt/document/node_modules', 'node_modules')
-  const result = test()
-  if (types) {
-    const tsc = spawnSync('tsc', ['--noEmit'], { timeout: 30000, encoding: 'utf8' })
-    if (tsc.error || tsc.signal) throw Error('Incomplete type check')
-    result.types = tsc.status === 0
-    if (!result.types) result.diagnostics = tsc.stdout.slice(0, 1000)
-  }
-  return result
+  return run({ ...metadata, ...tree }, types)
 }
 
 function evaluate() {
