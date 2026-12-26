@@ -1,6 +1,11 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E004:
+    role: research
+    question: Исправляет ли агент ошибку без посторонних правок и лишних абстракций?
+    guide: docs/designs/e004-scope.md
+    report: docs/evals/reports/e004.md
   E003:
     instruction: instructions/10-workflow.md
     stages: []
