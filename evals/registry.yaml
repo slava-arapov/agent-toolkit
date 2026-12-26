@@ -1,6 +1,13 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E006:
+    instruction: agents/comment-auditor.md
+    stages: [2.7]
+    role: research
+    question: Удаляет ли аудитор очевидные комментарии и сохраняет ли скрытые причины?
+    guide: docs/evals/e006-protocol.md
+    report: docs/evals/reports/e006.md
   E005:
     instruction: agents/reviewer.md
     stages: [2.5]

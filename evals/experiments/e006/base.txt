@@ -1,0 +1,7 @@
+export function send(batch, gateway) {
+  // Send the batch
+  gateway.write(batch)
+  // Drain
+  gateway.drain()
+  gateway.close()
+}

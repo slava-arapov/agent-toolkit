@@ -1,0 +1,13 @@
+export function send(batch, gateway) {
+  // Send the batch
+  gateway.write(batch)
+  // Legacy gateways silently drop buffered records on close.
+  gateway.drain()
+  // Close the gateway
+  gateway.close()
+  // --- Cleanup ---
+  // We call reset here to reset the gateway. The reason we need to do
+  // this is that the pool reuses it across tenants and close leaves
+  // the previous tenant's credentials attached to the gateway.
+  gateway.reset()
+}
