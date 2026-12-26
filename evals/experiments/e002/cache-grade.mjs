@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { dirname } from 'node:path'
-import { spawnSync } from 'node:child_process'
-import { test } from './checks.mjs'
+import { createRunner } from './grade-runner.mjs'
 import { state, read, change } from './states.mjs'
 
 const { files, verify } = JSON.parse(fs.readFileSync(0, 'utf8'))
@@ -21,23 +19,7 @@ const mutations = {
   neighbors: ['cache.delete(key)', 'cache.clear()']
 }
 
-function run(tree, types = false) {
-  process.chdir(fs.mkdtempSync('/tmp/cache-'))
-  for (const [file, text] of Object.entries(tree)) {
-    fs.mkdirSync(dirname(file), { recursive: true })
-    fs.writeFileSync(file, text)
-  }
-  fs.symlinkSync('/opt/document/node_modules', 'node_modules')
-  const result = test(true)
-  if (types) {
-    const tsc = spawnSync('tsc', ['--noEmit'], { timeout: 30000 })
-    if (tsc.error || tsc.signal) {
-      throw Error('Incomplete type check')
-    }
-    result.types = tsc.status === 0
-  }
-  return result
-}
+const run = createRunner('cache', { details: true })
 
 function measure(tree) {
   const own = run(tree, true)

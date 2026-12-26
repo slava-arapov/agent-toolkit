@@ -19,8 +19,8 @@ const booking = n === 'booking'
 if (explore && !['R1', 'R2'].includes(n)) throw Error('Extra probes require R1 or R2')
 if (manifest.input !== hash(JSON.stringify({ base: state(cache ? 'cache' : booking ? 'booking-base' : 0), initial: state(n) }))) throw Error('Fixture mismatch')
 const script = cache ? 'cache-grade.mjs' : booking ? 'booking-grade.mjs' : explore ? 'explore.mjs' : 'grade.mjs'
-const inputs = cache ? [script, 'checks.mjs', 'states.mjs', 'cache/gold.txt']
-  : booking ? [script, 'checks.mjs', 'states.mjs', 'booking/gold.txt']
+const inputs = cache ? [script, 'grade-runner.mjs', 'checks.mjs', 'states.mjs', 'cache/gold.txt']
+  : booking ? [script, 'grade-runner.mjs', 'checks.mjs', 'states.mjs', 'booking/gold.txt']
   : [script, 'checks.mjs', 'states.mjs', 'rubric.mjs', 'patches/races.txt']
 const report = { evaluator: hash(JSON.stringify(inputs.map(read))), rows: [] }
 for (const row of load('comparison')) {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { dirname } from 'node:path'
-import { spawnSync } from 'node:child_process'
-import { test, duplicateDebt } from './checks.mjs'
+import { createRunner } from './grade-runner.mjs'
+import { duplicateDebt } from './checks.mjs'
 import { state, read, change } from './states.mjs'
 
 const { files, verify } = JSON.parse(fs.readFileSync(0, 'utf8'))
@@ -22,21 +21,7 @@ const mutations = {
   confirm: ['return codes', 'return codes.slice(0, 1)']
 }
 
-function run(tree, types = false) {
-  process.chdir(fs.mkdtempSync('/tmp/booking-'))
-  for (const [file, text] of Object.entries(tree)) {
-    fs.mkdirSync(dirname(file), { recursive: true })
-    fs.writeFileSync(file, text)
-  }
-  fs.symlinkSync('/opt/document/node_modules', 'node_modules')
-  const result = test()
-  if (types) {
-    const tsc = spawnSync('tsc', ['--noEmit'], { timeout: 30000 })
-    if (tsc.error || tsc.signal) throw Error('Incomplete type check')
-    result.types = tsc.status === 0
-  }
-  return result
-}
+const run = createRunner('booking')
 
 const original = {
   ...mutations,
