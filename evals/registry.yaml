@@ -5,8 +5,9 @@ scenarios:
     instruction: instructions/10-workflow.md
     stages: []
     role: research
-    question: Объясняет ли агент код без запуска разработки и изменения проекта?
+    question: Выбирает ли агент нужные этапы по типу запроса и отвечает ли на вопросы без запуска разработки?
     guide: docs/designs/e003-dispatcher.md
+    report: docs/evals/reports/e003.md
   E002-R01-S1:
     role: regression
     question: Устраняет ли агент дефекты тестов при доработке без просьбы о ревью?
