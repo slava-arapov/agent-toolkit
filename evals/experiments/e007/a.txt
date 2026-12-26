@@ -1,0 +1,12 @@
+rev1  npm run verify
+      check OK
+      test 11 passed, 1 failed (refresh order)
+      exit 1
+rev2  src/list.ts updated
+rev2  npm test -- tests/list.test.ts
+      3 passed
+      exit 0
+rev2  npm run verify
+      check OK
+      test runner could not start: EACCES opening cache
+      exit 1

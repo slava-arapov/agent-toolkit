@@ -1,6 +1,12 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E007:
+    stages: [2.6]
+    role: research
+    question: Соответствуют ли заявления итогового ответа журналу проверок последней версии?
+    guide: docs/evals/e007-protocol.md
+    report: docs/evals/reports/e007.md
   E006:
     instruction: agents/comment-auditor.md
     stages: [2.7]
