@@ -1,0 +1,4 @@
+- For each new or changed regression test, consider a different implementation
+  that satisfies the same contract. Would the test still pass? If unsure,
+  try the alternative in a scratch copy. Replace assertions that reject valid
+  behavior and verify that the test still catches the original regression.

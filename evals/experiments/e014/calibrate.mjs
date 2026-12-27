@@ -43,3 +43,20 @@ console.log('E014 calibration passed: 2 accepted, 6 rejected')
 
 await import('./csv/calibrate.mjs')
 await import('./form/calibrate.mjs')
+
+const controls = await import('./controls.mjs')
+const csv = await import('./csv/check.mjs')
+const form = await import('./form/check.mjs')
+check(controls.merge)
+csv.check(controls.importRows)
+await form.check(controls.createSubmit)
+
+const row = { space: 'dev', id: 1 }
+assert.notEqual(controls.merge([row], [])[0], row)
+assert.deepEqual(Object.keys(controls.importRows('A,b')[0]), ['note', 'name'])
+const submit = controls.createSubmit(async () => 'ok')
+const first = submit()
+const second = submit()
+assert.notEqual(first, second)
+await Promise.all([first, second])
+console.log('E014 alternative implementations passed: 3 accepted')
