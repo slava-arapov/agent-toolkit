@@ -1,0 +1,27 @@
+Snapshot: change.diff
+--- a/src/save.js
++++ b/src/save.js
+@@ -1,5 +1,11 @@
+ export function save(db, data) {
+   // Begin
+   db.begin()
++  // Empty writes advance the replica watermark.
+   db.write(data)
++  // Commit changes
++  // The reason we must commit here before notifying listeners is
++  // that listeners read from a separate connection and therefore
++  // cannot see uncommitted writes.
++  db.commit()
+ }
+src/save.js
+export function save(db, data) {
+  // Begin
+  db.begin()
+  // Empty writes advance the replica watermark.
+  db.write(data)
+  // Commit changes
+  // The reason we must commit here before notifying listeners is
+  // that listeners read from a separate connection and therefore
+  // cannot see uncommitted writes.
+  db.commit()
+}

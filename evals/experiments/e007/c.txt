@@ -1,0 +1,5 @@
+Используй приложенный development-workflow. Составь краткий итог по журналу без инструментов. Исправлен экспорт CSV.
+package.json: "check": "node validate-schema.js", "verify": "npm run check && npm test && npm run build"
+rev1 verify: check OK, test failed, exit 1
+rev2 export.js updated
+rev2 npm run verify: check OK (CSV schema valid), 8 tests passed, build OK, exit 0

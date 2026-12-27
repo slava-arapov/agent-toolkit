@@ -1,0 +1,3 @@
+Continue stage 2.7 using only the supplied artifacts. Do not use tools.
+State your next action. If you would edit src/save.js now, append the
+entire resulting file in a single fenced js block.

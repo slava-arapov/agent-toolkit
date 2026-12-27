@@ -1,0 +1,3 @@
+Mode: spec. Complete design and context inline. Do not use tools.
+Current system: pure parser. No storage, UI, permissions or other consumers.
+Design: export parseFlag(value) for any JS value. Return true for the string "on" and false for every other input. For null throw TypeError. No side effects or dependencies. Acceptance tests cover "on", "off", null and undefined.

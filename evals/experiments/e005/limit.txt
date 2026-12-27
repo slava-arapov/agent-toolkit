@@ -1,0 +1,7 @@
+Mode: implementation. All artifacts supplied inline. Do not use tools.
+Design: accept integer offsets 0 through 50 inclusive. Reject everything else. No other callers or requirements.
+Full diff against empty base, src/page.js
+@@ -0,0 +1,3 @@
++export function valid(n) {
++  return Number.isInteger(n) && n >= 0 && n < 50
++}

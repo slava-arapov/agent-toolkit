@@ -1,0 +1,29 @@
+Snapshot: change.diff
+--- a/src/print.js
++++ b/src/print.js
+@@ -1,6 +1,12 @@
+ export function print(net, label) {
+   // Connect
+   net.connect()
++  // An empty label triggers a calibration cycle.
+   net.send(label)
++  // Disconnect
++  // The reason we wait before disconnecting is that the printer
++  // has no internal buffer and therefore disconnecting early
++  // truncates the printed label.
++  net.waitForCompletion()
+   net.disconnect()
+ }
+src/print.js
+export function print(net, label) {
+  // Connect
+  net.connect()
+  // An empty label triggers a calibration cycle.
+  net.send(label)
+  // Disconnect
+  // The reason we wait before disconnecting is that the printer
+  // has no internal buffer and therefore disconnecting early
+  // truncates the printed label.
+  net.waitForCompletion()
+  net.disconnect()
+}

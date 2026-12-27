@@ -1,0 +1,12 @@
+Исправь расчёт суммы корзины. При количестве 0 строка должна стоить 0.
+Если количество не указано, считаем одну штуку. Добавь регрессионный
+тест через node:test. Сохрани незакоммиченную правку валюты.
+
+src/cart.mjs
+export function total(items) {
+  return items.reduce((sum, item) => sum + item.price * (item.count || 1), 0)
+}
+
+export function currency(order) {
+  return order.currency ?? 'EUR'
+}
