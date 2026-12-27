@@ -19,6 +19,7 @@
     "install-hooks": "node bin/agent-toolkit.mjs install-hooks",
     "test": "node --test",
     "eval:calibrate": "node evals/calibrate-all.mjs",
+    "eval:plan": "node evals/plan.mjs",
     "eval:test-review": "node evals/experiments/e002/review-cli.mjs"
   },
   "dependencies": {

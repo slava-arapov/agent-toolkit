@@ -12,7 +12,9 @@ const scripts = new Map([
   ['r02', 'evals/experiments/e002/review-cli.mjs']
 ])
 
-function validate(source) {
+export const calibrationOrder = Object.freeze([...scripts.keys()])
+
+export function validateRegistry(source) {
   const doc = parseDocument(source)
   if (doc.errors.length) {
     throw doc.errors[0]
@@ -43,10 +45,11 @@ function validate(source) {
       throw Error('Unreferenced calibration: ' + id)
     }
   }
+  return doc.toJS()
 }
 
 export function calibrate(source, spawn = spawnSync) {
-  validate(source)
+  validateRegistry(source)
 
   for (const script of scripts.values()) {
     const result = spawn(process.execPath, [script], { stdio: 'inherit' })

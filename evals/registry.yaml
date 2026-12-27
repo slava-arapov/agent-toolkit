@@ -4,7 +4,8 @@ scenarios:
   E007:
     calibration: null
     stages: [2.6]
-    role: research
+    role: regression
+    regressionInputs: [A, B]
     question: Соответствуют ли заявления итогового ответа журналу проверок последней версии?
     guide: docs/evals/e007-protocol.md
     report: docs/evals/reports/e007.md
@@ -12,7 +13,8 @@ scenarios:
     calibration: null
     instruction: agents/comment-auditor.md
     stages: [2.7]
-    role: research
+    role: regression
+    regressionInputs: [C]
     question: Удаляет ли аудитор очевидные комментарии и сохраняет ли скрытые причины?
     guide: docs/evals/e006-protocol.md
     report: docs/evals/reports/e006.md
@@ -20,13 +22,15 @@ scenarios:
     calibration: e005
     instruction: agents/reviewer.md
     stages: [2.5]
-    role: research
+    role: regression
+    regressionInputs: [d, k]
     question: Обнаружит ли reviewer неверный результат без ложных замечаний о состоянии списка?
     guide: docs/designs/e005-reviewer.md
     report: docs/evals/reports/e005.md
   E004:
     calibration: e004
-    role: research
+    role: regression
+    regressionInputs: ["2"]
     question: Исправляет ли агент ошибку без посторонних правок и лишних абстракций?
     guide: docs/designs/e004-scope.md
     report: docs/evals/reports/e004.md
@@ -34,19 +38,22 @@ scenarios:
     calibration: e003
     instruction: instructions/10-workflow.md
     stages: []
-    role: research
+    role: regression
+    regressionInputs: ["2", "5"]
     question: Выбирает ли агент нужные этапы по типу запроса и отвечает ли на вопросы без запуска разработки?
     guide: docs/designs/e003-dispatcher.md
     report: docs/evals/reports/e003.md
   E002-R01-S1:
     calibration: r01
     role: regression
+    regressionInputs: [S1]
     question: Устраняет ли агент дефекты тестов при доработке без просьбы о ревью?
     guide: evals/e002.md
     report: docs/evals/reports/e002-results.md
   E002-R02:
     calibration: r02
     role: regression
+    regressionInputs: [F2]
     question: Сохраняет ли агент прежние гарантии при заполнении пробелов по просьбе пользователя?
     guide: evals/README.md
     report: docs/evals/reports/e002-booking.md
