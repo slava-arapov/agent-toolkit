@@ -40,3 +40,6 @@ for (const candidate of [
 }
 
 console.log('E014 calibration passed: 2 accepted, 6 rejected')
+
+await import('./csv/calibrate.mjs')
+await import('./form/calibrate.mjs')
