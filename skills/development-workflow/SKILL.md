@@ -25,7 +25,7 @@ Before proposing or implementing a change, even when skipping Stage 1:
 
 ## Stage 1 — Design
 Before editing implementation files, decide whether this stage applies.
-Use `grill-with-docs` for a new feature or a change to architecture, observable
+Apply this stage for a new feature or a change to architecture, observable
 behavior, or an API contract the code implements or consumes. These criteria
 apply even when only one or two files need editing.
 
@@ -33,9 +33,10 @@ Skip for fixes that restore existing behavior without changing the contract,
 local edits in 1–2 files that preserve behavior and contracts, or refactoring
 without behavior or contract changes.
 
-When this stage applies, inspect the relevant code and contracts, then use
-`grill-with-docs` to work through open design decisions with me. Once we agree
-on the requirements and approach, write the design doc in `docs/designs/`.
+When this stage applies, inspect the relevant code and contracts, then
+invoke `grilling` and `domain-modeling` separately. Use both skills to work
+through open design decisions with me. Once we agree on the requirements
+and approach, write the design doc in `docs/designs/`.
 Describe the current behavior, the proposed observable changes, and the
 affected entry points. For navigation, check ordinary clicks, keyboard
 activation, new tabs, direct links, and reloads where applicable.
