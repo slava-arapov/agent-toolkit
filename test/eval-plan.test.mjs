@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse, stringify } from 'yaml'
+import { balance } from '../evals/quota.mjs'
+
+const history = 'evals/quota-history.yaml'
+const series = readFileSync(new URL('../' + history, import.meta.url), 'utf8')
 
 const cli = fileURLToPath(new URL('../evals/plan.mjs', import.meta.url))
 const registry = 'evals/registry.yaml'
@@ -31,18 +35,79 @@ function fixture(t, initial = source) {
   git('init', '-q')
   git('config', 'core.autocrlf', 'false')
   write(registry, initial)
+  write(history, series)
   write('.gitignore', 'ignored/')
   for (const path of [dispatcher, skill, 'agents/reviewer.md', 'agents/comment-auditor.md']) write(path, 'old')
   commit()
   const base = git('rev-parse', 'HEAD')
   function run(status = 0, args = ['--base', base]) {
-    const result = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' })
+    const env = { ...process.env, CODEX_HOME: join(cwd, 'ignored') }
+    const result = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', env })
     assert.equal(result.status, status, result.stderr + result.stdout)
     if (status === 1) assert.equal(result.stdout, '')
     return result.stdout + result.stderr
   }
-  return { write, git, run, commit, base }
+  return { write, git, run, commit, base, cwd }
 }
+
+function sample(time, used = 56, reset = Math.floor(time / 1000) + 3600) {
+  const rates = {
+    limit_id: 'codex',
+    primary: { window_minutes: 10080, used_percent: 5, resets_at: reset },
+    secondary: { window_minutes: 300, used_percent: used, resets_at: reset }
+  }
+  return JSON.stringify({
+    type: 'event_msg', timestamp: new Date(time).toISOString(),
+    payload: { type: 'token_count', rate_limits: rates }
+  })
+}
+
+test('бюджет E005 на границе резерва и при неполной истории', t => {
+  const { write, run, base } = fixture(t)
+  write('agents/reviewer.md')
+  assert.doesNotMatch(run(), /Укладывается/)
+  write('ignored/sessions/a.jsonl', sample(Date.now()))
+  const output = run()
+  assert.match(output, /до 44%, расход 4 п. п., после 40%/)
+  assert.match(output, /до 95%, расход 2 п. п., после 93%/)
+  assert.match(output, /Укладывается.*\nПилот A\/B.*\n.*после 20%\n.*после 83%\nОтложить/)
+  const args = ['--base', base, '--reserve']
+  assert.doesNotMatch(run(0, [...args, '19']), /Отложить/)
+  for (const invalid of ['101', '1.5', '-1', '']) {
+    assert.match(run(1, [...args, invalid]), /--reserve/)
+  }
+
+  const next = parse(series)
+  next.E005.samples = [[2, 0], [3, 1], [-1, 0], [4]]
+  for (const content of [stringify(next), '[']) {
+    write(history, content)
+    const result = run()
+    assert.match(result, /eval-plan.test.mjs/)
+    assert.match(result, /E005 · прогноз неизвестен/)
+    assert.doesNotMatch(result, /Укладывается/)
+  }
+})
+
+test('замеры выбираются по времени без смешивания окон и сессий', async t => {
+  const { write, cwd } = fixture(t)
+  const now = Date.UTC(2026, 11, 27)
+  const read = () => balance(join(cwd, 'ignored'), () => now)
+  const path = 'ignored/sessions/2026/a.jsonl'
+  write(path, sample(now + 1))
+  assert.deepEqual(await read(), ['нет свежего замера', 'нет свежего замера'])
+  write(path, sample(now - 900001))
+  assert.deepEqual(await read(), ['нет свежего замера', 'нет свежего замера'])
+  write(path, sample(now - 900000))
+  assert.deepEqual(await read(), [44, 95])
+  write(path, sample(now, 50, now / 1000))
+  assert.match((await read())[0], /сброса/)
+  const event = JSON.parse(sample(now))
+  delete event.payload.rate_limits.primary
+  write(path, JSON.stringify(event) + '\n' + sample(now - 1) + '\n{')
+  assert.deepEqual(await read(), [44, 'нет корректного счётчика'])
+  write('ignored/sessions/b.jsonl', sample(now, 40))
+  assert.match((await read())[0], /противоречивые/)
+})
 
 test('база обязательна, игнорируемые файлы и пустой diff не дают задач', t => {
   const { run, write, base } = fixture(t)
@@ -52,6 +117,7 @@ test('база обязательна, игнорируемые файлы и п
   const output = run()
   assert.ok(output.includes(base))
   assert.match(output, /на конфигурацию: 0/)
+  assert.match(output, /квота не требуется/)
   assert.doesNotMatch(output, /secret/)
 })
 
@@ -82,6 +148,9 @@ test('индекс и рабочие правки ролей, ручная оц�
   assert.match(output, /Разметить замечания/)
   assert.match(output, /сохранение смысла/)
   assert.match(output, /на конфигурацию: 3.*18/)
+  assert.match(output, /E006 · прогноз неизвестен/)
+  assert.match(output, /частичная сумма 4 п. п./)
+  assert.match(output, /Отложить вызовы/)
   assert.match(output, /e005 ←/)
   assert.doesNotMatch(output, /e006 ←/)
 })
@@ -152,6 +221,8 @@ test('снятые связи требуют разбора, невалидны�
   entry.regressionInputs = ['d']
   write(registry, stringify(next))
   assert.match(run(2), /E005 → k/)
+  write('agents/reviewer.md')
+  assert.match(run(2), /E005 · прогноз неизвестен/)
   for (const invalid of [[], ['d', 'd'], [1], undefined]) {
     entry.regressionInputs = invalid
     write(registry, stringify(next))

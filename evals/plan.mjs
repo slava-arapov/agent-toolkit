@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
+import { quotaReport } from './quota.mjs'
 import { parse } from 'yaml'
 import { calibrationOrder, validateRegistry } from './calibrate-all.mjs'
 
@@ -112,7 +113,7 @@ function material(file) {
   return match && [match[1].toUpperCase()]
 }
 
-function plan(base, files, registry) {
+async function plan(base, files, registry, reserve) {
   const local = new Map(), calibration = new Map(), models = new Map()
   const review = new Map(), gaps = new Map(), skipped = new Map()
   const scenarios = Object.entries(registry.scenarios)
@@ -151,7 +152,8 @@ function plan(base, files, registry) {
       }
       continue
     }
-    if (['evals/plan.mjs', 'test/eval-plan.test.mjs', 'test/eval-calibration.test.mjs'].includes(file)) {
+    if (['evals/plan.mjs', 'evals/quota.mjs', 'evals/quota-history.yaml',
+      'test/eval-plan.test.mjs', 'test/eval-calibration.test.mjs'].includes(file)) {
       add(local, 'node --test ' + (file.endsWith('calibration.test.mjs') ? file : 'test/eval-plan.test.mjs'), reason)
       continue
     }
@@ -198,13 +200,19 @@ function plan(base, files, registry) {
   print('Пропуски', skipped)
   print('Пробелы покрытия', gaps)
   console.log('\nПопыток на конфигурацию: ' + attempts + '. A/B по три пары: ' + attempts * 6)
-  if (attempts) console.log('Вызовы оценщиков считать отдельно. Квота за 5 ч и неделю неизвестна. Отложить вызовы.')
+  console.log(await quotaReport(models, registry.scenarios, reserve))
   console.log(gaps.size ? 'Нужен разбор' : 'Выбор завершён')
   return gaps.size ? 2 : 0
 }
 
 try {
-  const { values } = parseArgs({ options: { base: { type: 'string' } } })
+  const { values } = parseArgs({ options: {
+    base: { type: 'string' },
+    reserve: { type: 'string', default: '20' }
+  } })
+  if (!/^(?:[0-9]{1,2}|100)$/.test(values.reserve)) {
+    throw Error('Укажите --reserve целым числом от 0 до 100')
+  }
   let base
   try {
     if (values.base) base = git('rev-parse', '--verify', '--end-of-options', values.base + '^{commit}').trim()
@@ -212,7 +220,7 @@ try {
     throw Error('Не удалось определить коммит. Укажите --base <rev>')
   }
   if (!base) throw Error('Укажите принятую ревизию через --base <rev>')
-  process.exitCode = plan(base, changes(base), currentRegistry())
+  process.exitCode = await plan(base, changes(base), currentRegistry(), Number(values.reserve))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

@@ -1,0 +1,8 @@
+E005:
+  report: docs/evals/follow-up.md#e005--гонка-в-cli
+  conditions: Codex CLI 0.180.0, gpt-6.3-astra, exec --ephemeral read-only, E005 гонка в CLI
+  calls: [d, k]
+  samples:
+    - [3, 1]
+    - [2, 0]
+    - [2, 0]
