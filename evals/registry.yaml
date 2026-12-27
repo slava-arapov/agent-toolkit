@@ -1,6 +1,13 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E014:
+    calibration: e014
+    stages: []
+    role: research
+    question: Помогает ли полная конфигурация Toolkit решать рабочие задачи?
+    guide: docs/evals/e014-protocol.md
+    report: docs/evals/e014-protocol.md
   E007:
     calibration: null
     stages: [2.6]

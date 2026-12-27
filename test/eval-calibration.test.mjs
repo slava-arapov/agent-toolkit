@@ -23,6 +23,7 @@ test("общая калибровка сохраняет порядок кома
       ["evals/experiments/e003/calibrate.mjs"],
       ["evals/experiments/e004/calibrate.mjs"],
       ["evals/experiments/e005/calibrate.mjs"],
+      ["evals/experiments/e014/calibrate.mjs"],
       ["evals/experiments/e002/run.mjs"],
       ["evals/experiments/e002/review-cli.mjs"],
     ]);
