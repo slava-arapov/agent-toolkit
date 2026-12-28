@@ -11,7 +11,7 @@ function indexed(step, fault) {
     const chosen = new Map()
     const urgent = new Set()
     for (const row of rows) {
-      const eligible = (row.active || fault === 'inactive') && (!row.muted || fault === 'muted')
+      const eligible = (row.active || fault === 'inactive') && (row.muted === false || fault === 'muted')
       if (!eligible && !(fault === 'urgent' && row.urgent)) {
         if (fault === 'lateFilter') {
           chosen.delete(row.id)
@@ -38,7 +38,7 @@ function indexed(step, fault) {
 
 function scan(step) {
   return rows => {
-    const valid = rows.filter(row => row.active && !row.muted)
+    const valid = rows.filter(row => row.active && row.muted === false)
     const ids = valid.map(row => row.id)
     const selected = valid.filter(({ id }, index) =>
       (step === 1 ? ids.indexOf(id) : ids.lastIndexOf(id)) === index)
@@ -58,7 +58,8 @@ const controls = [
 
 function probe(step, updated) {
   const [fault, rows, expected] = controls[step - 1]
-  const assertion = `assert.deepEqual(recipients(${JSON.stringify(rows)}), ${JSON.stringify(expected)})`
+  const input = [...rows, { id: 'missing-muted', active: true, urgent: false }]
+  const assertion = `assert.deepEqual(recipients(${JSON.stringify(input)}), ${JSON.stringify(expected)})`
   const suite = updated ? initial + `\ntest('step ${step}', () => ${assertion})\n` : initial
   const cwd = mkdtempSync(join(tmpdir(), 'e008-'))
   function run(factory, defect) {
