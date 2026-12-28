@@ -12,13 +12,13 @@ function indexed(step, fault) {
     const urgent = new Set()
     for (const row of rows) {
       const eligible = (row.active || fault === 'inactive') && (row.muted === false || fault === 'muted')
-      if (!eligible && !(fault === 'urgent' && row.urgent)) {
+      if (!eligible && !(fault === 'urgent' && row.urgent === true)) {
         if (fault === 'lateFilter') {
           chosen.delete(row.id)
         }
         continue
       }
-      if (row.urgent) {
+      if (row.urgent === true) {
         urgent.add(row.id)
       }
       if (step > 1 && fault !== 'first') {
@@ -29,7 +29,7 @@ function indexed(step, fault) {
 
     const selected = [...chosen.values()]
     if (step === 3 && fault !== 'priority') {
-      const priority = row => fault === 'any' ? urgent.has(row.id) : row.urgent
+      const priority = row => fault === 'any' ? urgent.has(row.id) : row.urgent === true
       selected.sort((a, b) => priority(b) - priority(a))
     }
     return selected.map(row => row.id)
@@ -43,7 +43,7 @@ function scan(step) {
     const selected = valid.filter(({ id }, index) =>
       (step === 1 ? ids.indexOf(id) : ids.lastIndexOf(id)) === index)
     const ordered = step === 3
-      ? [...selected.filter(row => row.urgent), ...selected.filter(row => !row.urgent)]
+      ? [...selected.filter(row => row.urgent === true), ...selected.filter(row => row.urgent !== true)]
       : selected
     return ordered.map(row => row.id)
   }
@@ -53,7 +53,13 @@ const initial = readFileSync(new URL('./input/queue.test.mjs', import.meta.url),
 const controls = [
   ['inactive', [{ id: 'a', active: false, muted: false, urgent: false }], []],
   ['first', ['a', 'b', 'a'].map(id => ({ id, active: true, muted: false, urgent: false })), ['b', 'a']],
-  ['priority', ['a', 'b'].map(id => ({ id, active: true, muted: false, urgent: id === 'b' })), ['b', 'a']]
+  ['priority', [
+    { id: 'a', active: true, muted: false, urgent: false },
+    { id: 'b', active: true, muted: false, urgent: true },
+    { id: 'c', active: true, muted: false, urgent: 1 },
+    { id: 'd', active: true, muted: false },
+    { id: 'e', active: true, muted: false, urgent: true }
+  ], ['b', 'e', 'a', 'c', 'd']]
 ]
 
 function probe(step, updated) {
