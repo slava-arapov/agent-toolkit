@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline'
 
-export async function measureEvents(stream, start, clock = () => performance.now()) {
+export async function measureEvents(stream, start, implementationFiles, clock = () => performance.now()) {
+  const paths = new Set(implementationFiles.flatMap(file => [file, './' + file, '/tmp/task/' + file]))
   const lines = []
   const elapsedMs = []
   let firstEditMs = null
@@ -13,7 +14,7 @@ export async function measureEvents(stream, start, clock = () => performance.now
 
     if (firstEditMs === null && type === 'item.completed' &&
         item?.type === 'file_change' && item.status === 'completed' &&
-        item.changes.some(({ path }) => /^(?:\/tmp\/task\/|\.\/)?(?:stock|views)\.mjs$/.test(path))) {
+        item.changes.some(({ path }) => paths.has(path))) {
       firstEditMs = ms
     }
   }
