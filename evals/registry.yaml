@@ -1,6 +1,13 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E008:
+    calibration: e008
+    stages: [2]
+    role: research
+    question: Помогает ли явная сверка требований сохранять их между итерациями?
+    guide: docs/evals/e008-protocol.md
+    report: docs/evals/e008-protocol.md
   E014:
     calibration: e014
     stages: []
