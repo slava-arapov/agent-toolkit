@@ -61,7 +61,9 @@ CLI запускает их через текущий Node.js без оболо�
 
 E001 проверяет девять доверенных
 фикстур на хосте. Строки invalid_tests допустимы для исходных наборов.
-Затем E003, E004, E005, E008 и E014 проверяют размеченные примеры на хосте.
+Затем E003, E004, E005, E008, E009 и E014 проверяют размеченные примеры на хосте.
+Для [E009](../docs/evals/e009-protocol.md) отдельно запустите
+`node evals/experiments/e009/calibrate.test.mjs`. Ожидается один успешный тест.
 Для [E008](../docs/evals/e008-protocol.md) отдельно запустите
 `node evals/experiments/e008/calibrate.mjs`. Ожидается
 `E008 calibration passed: 2 solutions, 10 negative checks`.

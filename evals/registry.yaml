@@ -1,6 +1,13 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E009:
+    calibration: e009
+    stages: [1]
+    role: research
+    question: Где можно сократить проектирование без потери качества?
+    guide: docs/evals/e009-protocol.md
+    report: docs/evals/e009-protocol.md
   E008:
     calibration: e008
     stages: [2]

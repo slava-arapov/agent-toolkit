@@ -182,11 +182,13 @@ test('потребители общей фикстуры и отчёты с кл
   write('docs/evals/reports/e003.md')
   write('docs/evals/reports/e005.md')
   write('evals/experiments/e008/grade.mjs')
+  write('evals/experiments/e009/check.mjs')
   write('evals/experiments/e014/check.mjs')
   write('docs/evals/follow-up.md')
   const output = run()
   assert.match(output, /e005 ←.*reports\/e005.md.*list.ts/)
   assert.match(output, /e008 ←.*grade.mjs/)
+  assert.match(output, /e009 ←.*check.mjs/)
   assert.match(output, /e014 ←.*check.mjs/)
   assert.match(output, /e003 ←.*reports\/e003.md/)
   assert.match(output, /E007 .*follow-up.md/)
@@ -215,7 +217,7 @@ test('обновление исторического реестра без сп
   write('evals/calibrate-all.mjs')
   const output = run()
   assert.match(output, /eval-calibration.test.mjs/)
-  assert.deepEqual([...output.matchAll(/^  (\w+) ←/gm)].map(m => m[1]), ['e001', 'e003', 'e004', 'e005', 'e008', 'e014', 'r01', 'r02'])
+  assert.deepEqual([...output.matchAll(/^  (\w+) ←/gm)].map(m => m[1]), ['e001', 'e003', 'e004', 'e005', 'e008', 'e009', 'e014', 'r01', 'r02'])
 })
 
 test('снятые связи требуют разбора, невалидные входы блокируют план', t => {
