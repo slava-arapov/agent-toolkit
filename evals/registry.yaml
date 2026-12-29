@@ -1,6 +1,13 @@
 instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
+  E013:
+    calibration: e013
+    stages: [1, 1.5, 2, 2.5, 2.6, 2.7]
+    role: research
+    question: Где теряются требования при передаче работы между агентами?
+    guide: docs/evals/e013-protocol.md
+    report: docs/evals/e013-protocol.md
   E009:
     calibration: e009
     stages: [1]

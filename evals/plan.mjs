@@ -100,6 +100,9 @@ function removedLinks(base, current) {
 }
 
 function material(file) {
+  if (/^evals\/experiments\/e009\/(project\/|check\.mjs$)/.test(file)) {
+    return ['E009', 'E013']
+  }
   if (file === 'docs/evals/follow-up.md') return ['E003', 'E004', 'E005', 'E006', 'E007']
   if (file === 'evals/fixtures/document-access/src/list.ts') return ['E002', 'E003', 'E004', 'E005']
   if (/^evals\/experiments\/e002\/(cache[-/])/.test(file)) return ['E002-R03']
@@ -109,7 +112,7 @@ function material(file) {
     return ['E002', 'E003', 'E004', ...(file === 'evals/agent.mjs' ? ['E001'] : [])]
   }
   if (/^evals\/(calibrate|cases|grade|run)\.mjs$/.test(file)) return ['E001']
-  const match = /^(?:evals\/experiments\/|docs\/(?:designs|evals(?:\/reports)?)\/|evals\/)(e00[1-9]|e014)(?:\/|-|\.md$)/.exec(file)
+  const match = /^(?:evals\/experiments\/|docs\/(?:designs|evals(?:\/reports)?)\/|evals\/)(e00[1-9]|e013|e014)(?:\/|-|\.md$)/.exec(file)
   return match && [match[1].toUpperCase()]
 }
 
