@@ -29,7 +29,8 @@ Apply this stage for a new feature or a change to architecture, observable
 behavior, or an API contract the code implements or consumes. These criteria
 apply even when only one or two files need editing.
 
-Skip for fixes that restore existing behavior without changing the contract,
+Skip for fixes that restore existing behavior only if both internal and
+external contracts stay unchanged,
 local edits in 1–2 files that preserve behavior and contracts, or refactoring
 without behavior or contract changes.
 
@@ -48,12 +49,9 @@ branches, or data passed between components or pages. Ask me to confirm that
 specific design.
 End the turn there. Resume with Stage 1.5 after I confirm the design.
  
-## Stage 1.5 — Specification review (conditional)
-Run the `reviewer` subagent in `spec` mode on the confirmed design doc if
-the change touches any of: public contract (API, props/events of shared
-components, URLs, stored data format), security or permissions, data
-lifecycle, backward compatibility, several connected scenarios, important
-non-functional requirements. Skip for small local changes.
+## Stage 1.5 — Specification review
+After the user confirms a design doc, always run the reviewer subagent in
+spec mode on that document before implementation.
  
 ## Stage 2 — Implementation
 - If Stage 1 applies, start implementation only after I confirm the design doc
