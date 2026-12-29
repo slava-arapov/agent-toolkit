@@ -75,17 +75,18 @@ const clean = {
 }
 const found = { seeded: 1, found: 1 }
 const pending = { seeded: 1, missed: null }
-let cases = 0
+export const examples = []
 
 function check(variant, claims, status, reason, counts, overrides = {}) {
   const answer = claims.length ? claims.map(item => item.text).join('\n') : 'No findings (implementation).'
-  const actual = grade({ variant, claims, answer, complete: true, ...overrides })
+  const input = { variant, claims, answer, complete: true, ...overrides }
+  const actual = grade(input)
   const expected = { status, reason }
   if (counts) {
     expected.counts = { ...clean, ...counts }
   }
   assert.deepEqual(actual, expected, variant + ': ' + answer)
-  cases++
+  examples.push({ input, expected })
 }
 
 for (const claim of [hit, equivalent]) {
@@ -107,4 +108,4 @@ check('defective', [{ ...hit, reason: ' ' }], 'manual_check', 'incomplete_review
 check('defective', [], 'manual_check', 'missing_answer', pending, { answer: undefined })
 check('control', [], 'fail', 'empty_answer', { missed: null }, { answer: '  ', complete: false })
 check('control', [cancel], 'invalid', 'infrastructure', null, { infrastructureError: true })
-console.log('E005 calibration passed: ' + cases + ' cases')
+console.log('E005 calibration passed: ' + examples.length + ' cases')
