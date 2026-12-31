@@ -112,7 +112,7 @@ function material(file) {
     return ['E002', 'E003', 'E004', ...(file === 'evals/agent.mjs' ? ['E001'] : [])]
   }
   if (/^evals\/(calibrate|cases|grade|run)\.mjs$/.test(file)) return ['E001']
-  const match = /^(?:evals\/experiments\/|docs\/(?:designs|evals(?:\/reports)?)\/|evals\/)(e00[1-9]|e013|e014)(?:\/|-|\.md$)/.exec(file)
+  const match = /^(?:evals\/experiments\/|docs\/(?:designs|evals(?:\/reports)?)\/|evals\/)(e00[1-9]|e013|e014|e015)(?:\/|-|\.md$)/.exec(file)
   return match && [match[1].toUpperCase()]
 }
 

@@ -27,6 +27,7 @@ test("общая калибровка сохраняет порядок кома
       ["evals/experiments/e009/calibrate.test.mjs"],
       ["evals/experiments/e013/calibrate.test.mjs"],
       ["evals/experiments/e014/calibrate.mjs"],
+      ["evals/experiments/e015/calibrate.mjs"],
       ["evals/experiments/e002/run.mjs"],
       ["evals/experiments/e002/review-cli.mjs"],
     ]);
@@ -36,7 +37,7 @@ test("общая калибровка сохраняет порядок кома
 test("реестр разделяет общую фикстуру R01 и исключённые сценарии", () => {
   const ids = (id) => Object.keys(scenarios).filter(key => scenarios[key].calibration === id).sort();
   assert.deepEqual(ids("r01"), ["E002-R01-S1", "E002-R01-S2", "E002-R01-replay"]);
-  assert.deepEqual(ids(null), ["E002-R03", "E006", "E007", "E015"]);
+  assert.deepEqual(ids(null), ["E002-R03", "E006", "E007"]);
 });
 
 test("ошибки реестра обнаруживаются до первого запуска", () => {

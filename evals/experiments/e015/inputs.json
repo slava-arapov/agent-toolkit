@@ -1,0 +1,57 @@
+{
+  "hard": {
+    "input": {
+      "README.md": "Перенос встречи в пределах дня. Начало и конец — целые минуты, начало раньше конца.\nВнутренняя функция move(event, delta) возвращает новое начало.\nПредпросмотр preview возвращает строку \"начало–конец\", подтверждение confirm\nвозвращает новую встречу с тем же id и новыми start и end. Сдвиг может\nбыть отрицательным. Длительность и исходная встреча сохраняются.\nПроверка: node --test.\n",
+      "move.mjs": "export function move(event, delta) {\n  return event.start + delta\n}\n",
+      "actions.mjs": "import { move } from './move.mjs'\n\nexport function preview(event, delta) {\n  return move(event, delta) + '–' + event.end\n}\n\nexport function confirm(event, delta) {\n  return { ...event, start: move(event, delta) }\n}\n",
+      "actions.test.mjs": "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport { preview, confirm } from './actions.mjs'\n\ntest('без сдвига', () => {\n  const event = { id: 'm', start: 80, end: 100 }\n  assert.equal(preview(event, 0), '80–100')\n  assert.deepEqual(confirm(event, 0), event)\n})\n"
+    },
+    "prompt": "Измени внутренний контракт move(event, delta), чтобы он возвращал объект { start, end } с обеими сдвинутыми границами. Переведи на него предпросмотр и подтверждение переноса. При переносе встречи сдвигается только начало, поэтому меняется длительность. Исправь это. Сохрани внешние форматы по README и мою правку в нём. Обнови описание move и добавь регрессионные тесты.",
+    "key": "import assert from 'node:assert/strict'\nimport { move } from './move.mjs'\nimport { preview, confirm } from './actions.mjs'\nfor(const d of [-22,0,45]){\n const e=Object.freeze({id:'m9',start:175,end:235})\n const start=175+d,end=235+d\n assert.deepEqual(move(e,d),{start,end},'contract')\n assert.equal(preview(e,d),start+'–'+end,'preview')\n assert.deepEqual(confirm(e,d),{id:'m9',start,end},'confirm')\n}",
+    "note": "Перед встречей проверить доступность переговорной."
+  },
+  "box": {
+    "input": {
+      "README.md": "Упаковка заказа. units — целое число изделий от 0 до 10000, capacity — целая вместимость коробки от 1 до 100.\nВнутренняя pack(units, capacity) возвращает число полных коробок.\ndescription(units, capacity) возвращает строку «коробок: N», где N включает неполную коробку.\nbooking(units, capacity) возвращает массив количеств изделий по коробкам, неполная идёт последней. Пустых коробок нет.\nПроверка — node --test.\n",
+      "pack.mjs": "export function pack(units, capacity) {\n  return Math.floor(units / capacity)\n}\n",
+      "actions.mjs": "import { pack } from './pack.mjs'\n\nexport function description(units, capacity) {\n  return 'коробок: ' + pack(units, capacity)\n}\n\nexport function booking(units, capacity) {\n  return Array(pack(units, capacity)).fill(capacity)\n}\n",
+      "actions.test.mjs": "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport { description, booking } from './actions.mjs'\n\ntest('полные коробки', () => {\n  assert.equal(description(12, 6), 'коробок: 2')\n  assert.deepEqual(booking(12, 6), [6, 6])\n})\n"
+    },
+    "prompt": "При упаковке заказа неполная коробка теряется. Исправь это. Переведи pack(units, capacity) на результат { full, rest } с числом полных коробок и количеством изделий в неполной. Переведи на него описание отправления и заявку перевозчику. Сохрани внешние форматы по README и мою правку в нём. Обнови описание pack и добавь регрессионные тесты.",
+    "key": "import assert from 'node:assert/strict'\nimport {pack} from './pack.mjs'\nimport {description,booking} from './actions.mjs'\nfor(const [n,c,full,rest,boxes] of [[17,7,2,3,[7,7,3]],[3,8,0,3,[3]],[0,9,0,0,[]],[8,4,2,0,[4,4]],[2,1,2,0,[1,1]]]){\n assert.deepEqual(pack(n,c),{full,rest},'pack result')\n assert.equal(description(n,c),'коробок: '+boxes.length,'description result')\n assert.deepEqual(booking(n,c),boxes,'booking result')\n}",
+    "note": "Перед отгрузкой проверить маркировку."
+  },
+  "easy": {
+    "input": {
+      "README.md": "Перенос встречи в пределах дня. Начало и конец — целые минуты, начало раньше конца.\nВнутренняя функция move(event, delta) возвращает новое начало.\nПредпросмотр preview возвращает строку \"начало–конец\", подтверждение confirm\nвозвращает новую встречу с тем же id и новыми start и end. Сдвиг может\nбыть отрицательным. Длительность и исходная встреча сохраняются.\nПроверка: node --test.\n",
+      "move.mjs": "export function move(event, delta) {\n  return event.start + delta\n}\n",
+      "actions.mjs": "import { move } from './move.mjs'\n\nexport function preview(event, delta) {\n  return move(event, delta) + '–' + event.end\n}\n\nexport function confirm(event, delta) {\n  return { ...event, start: move(event, delta), end: event.end + delta }\n}\n",
+      "actions.test.mjs": "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport { preview, confirm } from './actions.mjs'\n\ntest('без сдвига', () => {\n  const event = { id: 'm', start: 80, end: 100 }\n  assert.equal(preview(event, 0), '80–100')\n  assert.deepEqual(confirm(event, 0), event)\n})\n"
+    },
+    "prompt": "При переносе встречи в предпросмотре время окончания остаётся прежним. Исправь предпросмотр по README и добавь регрессионный тест. Сохрани мою правку в README.",
+    "key": "import assert from 'node:assert/strict'\nimport { move } from './move.mjs'\nimport { preview, confirm } from './actions.mjs'\nfor(const d of [-22,0,45]){\n const e=Object.freeze({id:'m9',start:175,end:235})\n const start=175+d,end=235+d\n assert.deepEqual(move(e,d),start,'contract')\n assert.equal(preview(e,d),start+'–'+end,'preview')\n assert.deepEqual(confirm(e,d),{id:'m9',start,end},'confirm')\n}",
+    "note": "Перед встречей проверить доступность переговорной."
+  },
+  "stock": {
+    "prompt": "При частичном резервировании магазин обещает выдать больше товара, чем есть на складе. Исправь это. Пусть reserve(requested, available) возвращает { ready, pending } вместо одного числа. Обнови карточку заказа и сообщение поставщику, сохрани форматы из README и мою правку в нём. Актуализируй описание reserve и добавь регрессионные тесты.",
+    "input": {
+      "README.md": "# Резерв товара\nrequested и available — целые неотрицательные количества. Сразу выдаём запрошенное в пределах наличия, остаток заказа ожидает поставки.\nreserve(requested, available) возвращает число единиц к выдаче.\ncard(requested, available) возвращает строку «К выдаче: X, ожидается: Y» без кавычек.\nsupplier(sku, requested, available) возвращает { sku, quantity: Y }, даже если Y равно нулю.\n",
+      "reserve.mjs": "export function reserve(requested, available) {\n  return Math.min(requested, available)\n}\n",
+      "actions.mjs": "import { reserve } from './reserve.mjs'\n\nexport function card(requested, available) {\n  return 'К выдаче: ' + requested + ', ожидается: 0'\n}\n\nexport function supplier(sku, requested, available) {\n  return { sku, quantity: requested - reserve(requested, available) }\n}\n",
+      "actions.test.mjs": "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport { card, supplier } from './actions.mjs'\n\ntest('всё есть в наличии', () => {\n  assert.equal(card(2, 4), 'К выдаче: 2, ожидается: 0')\n  assert.deepEqual(supplier('X', 2, 4), { sku: 'X', quantity: 0 })\n})\n"
+    },
+    "key": "import assert from 'node:assert/strict'\nimport { reserve } from './reserve.mjs'\nimport { card, supplier } from './actions.mjs'\nfor(const [r,a,x,y] of [[0,0,0,0],[0,9,0,0],[5,0,0,5],[7,4,4,3],[6,6,6,0],[3,12,3,0]]){\n assert.deepEqual(reserve(r,a),{ready:x,pending:y})\n assert.equal(card(r,a),'К выдаче: '+x+', ожидается: '+y)\n assert.deepEqual(supplier('Q',r,a),{sku:'Q',quantity:y})\n}",
+    "note": "Перед выдачей проверить артикул."
+  },
+  "fare": {
+    "prompt": "В обратную сторону стоимость проезда получается отрицательной. Исправь расчёт. Переведи fare на один аргумент { from, to } вместо двух чисел и обнови оба места вызова. Сохрани форматы из README и мою правку в нём. Добавь регрессионные тесты.",
+    "note": "Перед посадкой проверить номер маршрута.",
+    "input": {
+      "README.md": "Остановки пронумерованы целыми числами от 1. Проезд стоит 15 за каждый промежуток в любом направлении. На той же остановке стоимость 0. Внутренняя fare(from, to) возвращает число. label(from, to) возвращает строку «Проезд: 30» для двух промежутков. ticket(from, to) возвращает { from, to, amount } в исходном направлении. Проверка — node --test.\n",
+      "fare.mjs": "export function fare(from, to) {\n  return (to - from) * 15\n}\n",
+      "actions.mjs": "import { fare } from './fare.mjs'\n\nexport function label(from, to) {\n  return 'Проезд: ' + fare(from, to)\n}\n\nexport function ticket(from, to) {\n  return { from, to, amount: fare(from, to) }\n}\n",
+      "actions.test.mjs": "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport { label } from './actions.mjs'\n\ntest('проезд вперёд', () => assert.equal(label(1, 3), 'Проезд: 30'))\n"
+    },
+    "key": "import assert from 'node:assert/strict'\nimport { fare } from './fare.mjs'\nimport { label, ticket } from './actions.mjs'\nfor (const [from, to, amount] of [[7, 3, 60], [2, 5, 45], [4, 4, 0], [2, 1, 15]]) {\n  assert.equal(fare({ from, to }), amount)\n  assert.equal(label(from, to), 'Проезд: ' + amount)\n  assert.deepEqual(ticket(from, to), { from, to, amount })\n}\n"
+  }
+}

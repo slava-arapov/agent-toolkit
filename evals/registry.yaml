@@ -2,7 +2,7 @@ instruction: skills/development-workflow/SKILL.md
 stages: [2, 2.6]
 scenarios:
   E015:
-    calibration: null
+    calibration: e015
     stages: [1, 1.5, 2.5]
     role: research
     question: Сохраняет ли короткая редакция Stage 1 выбор проектирования и оба ревью?

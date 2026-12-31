@@ -12,6 +12,7 @@ const scripts = new Map([
   ['e009', 'evals/experiments/e009/calibrate.test.mjs'],
   ['e013', 'evals/experiments/e013/calibrate.test.mjs'],
   ['e014', 'evals/experiments/e014/calibrate.mjs'],
+  ['e015', 'evals/experiments/e015/calibrate.mjs'],
   ['r01', 'evals/experiments/e002/run.mjs'],
   ['r02', 'evals/experiments/e002/review-cli.mjs']
 ])
